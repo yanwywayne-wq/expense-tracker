@@ -21,6 +21,7 @@
       --line: rgba(28, 26, 23, 0.07);
       --line-strong: rgba(28, 26, 23, 0.12);
       --accent: #1e4d40;
+      --accent-dark: #15382e;
       --accent-soft: #ebf2ef;
       --income: #276749;
       --red: #b84a39;
@@ -28,9 +29,9 @@
       --brass: #c2882a;
       --brass-soft: #f9f3e6;
       --radius: 22px;
-      --radius-sm: 14px;
       --shadow-card: 0 1px 2px rgba(28, 26, 23, 0.03), 0 8px 24px rgba(28, 26, 23, 0.035);
       --shadow-dock: 0 12px 36px rgba(28, 26, 23, 0.11), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       --font-serif: "New York", "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -84,6 +85,16 @@
       left: 0;
       right: 0;
       width: 100%;
+    }
+
+    /* Unified Tactile Press Physics */
+    button, label.secondary-btn {
+      transition: transform 0.14s var(--ease-spring), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.15s ease, box-shadow 0.18s ease;
+    }
+
+    button:active:not(:disabled),
+    label.secondary-btn:active {
+      transform: scale(0.95);
     }
 
     /* Editorial Header */
@@ -142,11 +153,6 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.12s ease;
-    }
-
-    .header-badge:active {
-      transform: scale(0.96);
     }
 
     .container {
@@ -161,12 +167,22 @@
 
     .page.active {
       display: block;
-      animation: fadeRise 0.22s ease;
+      animation: fadeRise 0.22s var(--ease-spring);
     }
 
     @keyframes fadeRise {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Smooth subtle transition for Stats period changes */
+    .stats-scoped-body {
+      transition: opacity 0.18s ease, transform 0.22s var(--ease-spring);
+    }
+
+    .stats-scoped-body.switching {
+      opacity: 0.32;
+      transform: translateY(3px);
     }
 
     /* Matte Paper Cards */
@@ -177,6 +193,21 @@
       padding: 16px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card.shake-error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(184, 74, 57, 0.12);
+      animation: gentleShake 0.36s ease;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
     }
 
     .card-label {
@@ -215,7 +246,6 @@
       font-weight: 600;
       color: var(--ink-2);
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .segment button.active {
@@ -372,12 +402,12 @@
       align-items: center;
       gap: 4px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .cat-item.selected {
       background: var(--accent-soft);
       border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(30, 77, 64, 0.1);
     }
 
     .cat-item.selected .cat-name {
@@ -428,7 +458,6 @@
       color: #ddd7cd;
       cursor: pointer;
       padding: 0;
-      transition: transform 0.12s ease, color 0.15s ease;
     }
 
     .star-btn.active {
@@ -436,7 +465,7 @@
     }
 
     .star-btn:active {
-      transform: scale(1.15);
+      transform: scale(1.22);
     }
 
     /* Chips */
@@ -456,7 +485,6 @@
       padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .chip.active {
@@ -465,7 +493,7 @@
       border-color: var(--accent);
     }
 
-    /* Buttons */
+    /* Primary Button with Save Confirmation Morph */
     .primary-btn {
       width: 100%;
       border: none;
@@ -479,12 +507,27 @@
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(30, 77, 64, 0.22);
       margin-bottom: 12px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .primary-btn:active {
-      transform: scale(0.985);
-      opacity: 0.92;
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.975);
+      box-shadow: 0 2px 8px rgba(30, 77, 64, 0.18);
+    }
+
+    .primary-btn.saved-state {
+      background: #276749;
+      box-shadow: 0 8px 22px rgba(39, 103, 73, 0.28);
+      animation: popConfirm 0.34s var(--ease-spring);
+    }
+
+    @keyframes popConfirm {
+      0% { transform: scale(0.96); }
+      55% { transform: scale(1.02); }
+      100% { transform: scale(1); }
     }
 
     .secondary-btn {
@@ -603,7 +646,7 @@
       height: 100%;
       background: var(--accent);
       border-radius: 999px;
-      transition: width 0.25s ease;
+      transition: width 0.35s var(--ease-spring), background-color 0.25s ease;
     }
 
     /* Month / Year Switcher */
@@ -618,10 +661,10 @@
       border: 1px solid var(--line);
       background: var(--well);
       color: var(--ink);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-size: 17px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      font-size: 18px;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
@@ -630,13 +673,19 @@
       justify-content: center;
     }
 
+    .month-nav-btn:active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: scale(0.9);
+    }
+
     .month-picker-input {
       text-align: center;
       font-size: 14px;
       font-weight: 700;
       background: var(--well);
-      border-radius: 10px;
-      padding: 7px 10px;
+      border-radius: 11px;
+      padding: 8px 10px;
       width: auto;
       flex: 1;
     }
@@ -700,7 +749,7 @@
       justify-content: space-between;
       padding: 13px 14px;
       gap: 10px;
-      transition: transform 0.22s ease;
+      transition: transform 0.24s var(--ease-spring), background-color 0.12s ease;
       touch-action: pan-y;
     }
 
@@ -714,6 +763,7 @@
       gap: 11px;
       min-width: 0;
       flex: 1;
+      cursor: pointer;
     }
 
     .tx-icon {
@@ -795,7 +845,7 @@
       color: var(--ink-2);
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       cursor: pointer;
       margin-top: 2px;
@@ -812,16 +862,15 @@
       margin-bottom: 8px;
       border-radius: 14px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .rating-rank-btn:last-child {
       margin-bottom: 0;
     }
 
-    .rating-rank-btn:active {
+    .rating-rank-btn:active:not(:disabled) {
       background: var(--well);
-      transform: scale(0.985);
+      transform: scale(0.98);
     }
 
     .rating-rank-btn:disabled {
@@ -837,10 +886,15 @@
       border-bottom: 1px solid var(--line);
       gap: 10px;
       cursor: pointer;
+      transition: opacity 0.15s ease;
     }
 
     .rating-tx-item:last-child {
       border-bottom: none;
+    }
+
+    .rating-tx-item:active {
+      opacity: 0.65;
     }
 
     /* Map */
@@ -1015,6 +1069,7 @@
       justify-content: flex-end;
       height: 100%;
       padding: 0 2px;
+      cursor: pointer;
     }
 
     .trend-val {
@@ -1027,6 +1082,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+      transition: color 0.15s ease;
     }
 
     .trend-bar-area {
@@ -1045,10 +1101,18 @@
       background: #2c2824;
       border-radius: 5px 5px 2px 2px;
       min-height: 4px;
+      transition: background-color 0.18s ease, transform 0.18s var(--ease-spring);
     }
 
-    .trend-col.active .trend-fill {
+    .trend-col.selected .trend-fill {
       background: var(--accent);
+      transform: scaleX(1.14);
+    }
+
+    .trend-col.selected .trend-val,
+    .trend-col.selected .trend-lbl {
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .trend-dot-zero {
@@ -1056,6 +1120,12 @@
       height: 4px;
       border-radius: 50%;
       background: #dbd5ca;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .trend-col.selected .trend-dot-zero {
+      background: var(--accent);
+      transform: scale(1.6);
     }
 
     .trend-lbl {
@@ -1065,11 +1135,6 @@
       color: var(--muted);
       margin-top: 6px;
       white-space: nowrap;
-    }
-
-    .trend-col.active .trend-lbl {
-      color: var(--accent);
-      font-weight: 700;
     }
 
     .bar-row {
@@ -1099,6 +1164,7 @@
       height: 100%;
       background: var(--accent);
       border-radius: 999px;
+      transition: width 0.3s var(--ease-spring);
     }
 
     /* Manage Category / Payment List */
@@ -1158,6 +1224,10 @@
       box-shadow: 0 4px 12px rgba(30, 77, 64, 0.22);
     }
 
+    .swap-btn:active {
+      transform: scale(0.9) rotate(180deg);
+    }
+
     .fx-grid-item {
       display: flex;
       justify-content: space-between;
@@ -1171,23 +1241,29 @@
       border-bottom: none;
     }
 
-    /* Modals */
+    /* Smooth Animated Bottom-Sheet Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(28, 26, 23, 0.36);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      display: none;
+      display: flex;
       align-items: flex-end;
       justify-content: center;
       z-index: 60;
       padding: 12px;
       overscroll-behavior: contain;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .modal-sheet {
@@ -1201,6 +1277,12 @@
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       box-shadow: 0 -10px 36px rgba(28, 26, 23, 0.18);
+      transform: translateY(34px) scale(0.985);
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0) scale(1);
     }
 
     .modal-title {
@@ -1238,7 +1320,7 @@
       bottom: calc(14px + var(--safe-bottom));
       width: calc(100% - 28px);
       max-width: 510px;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(24px) saturate(160%);
       -webkit-backdrop-filter: blur(24px) saturate(160%);
       border: 1px solid rgba(28, 26, 23, 0.08);
@@ -1265,7 +1347,6 @@
       align-items: center;
       gap: 3px;
       cursor: pointer;
-      transition: color 0.15s ease;
     }
 
     .nav-btn svg {
@@ -1292,7 +1373,7 @@
     }
 
     .nav-btn.nav-center.active {
-      background: #14362d;
+      background: var(--accent-dark);
       color: #ffffff;
     }
 
@@ -1313,14 +1394,31 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      transition: transform 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.28s var(--ease-spring), opacity 0.22s ease;
+      opacity: 0;
       z-index: 80;
       pointer-events: none;
-      box-shadow: 0 8px 20px rgba(28, 26, 23, 0.18);
+      box-shadow: 0 8px 22px rgba(28, 26, 23, 0.2);
     }
 
     .toast.show {
       transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+
+    .toast.warn .toast-dot {
+      background: #f59e0b;
     }
 
     .empty {
@@ -1340,12 +1438,12 @@
   </style>
 </head>
 <body>
-  <div id="toast" class="toast">Saved</div>
+  <div id="toast" class="toast"><span class="toast-dot"></span><span id="toastText">Saved</span></div>
 
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v4.0</span>
+      <span class="ver-pill">v4.1</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1358,7 +1456,7 @@
         <button id="segIncome" onclick="setType('income')" data-i18n="income">Income</button>
       </div>
 
-      <div class="card">
+      <div id="amountCard" class="card">
         <div class="card-label">
           <span data-i18n="amount">Amount</span>
           <span id="baseHint">Convert to: CNY (¥)</span>
@@ -1411,7 +1509,7 @@
         <div class="loc-row">
           <span id="addLocStatus" class="loc-status">No GPS location pinned</span>
           <button class="loc-clear-btn" id="addLocClear" style="display:none;" onclick="clearAddLocation()" data-i18n="clear">Clear</button>
-          <button class="loc-btn" onclick="captureLocation('add')" data-i18n="getLocation">📍 Get Location</button>
+          <button class="loc-btn" onclick="captureLocation('add')" data-i18n="getLocation">📍 Pin GPS</button>
         </div>
       </div>
 
@@ -1420,7 +1518,9 @@
         <textarea id="noteInput" placeholder="Write a memo or description for this entry..." data-i18n-ph="memoPh"></textarea>
       </div>
 
-      <button class="primary-btn" onclick="saveTransaction()" data-i18n="saveEntry">Save Entry</button>
+      <button id="saveEntryBtn" class="primary-btn" onclick="saveTransaction()">
+        <span data-i18n="saveEntry">Save Entry</span>
+      </button>
     </section>
 
     <!-- HISTORY PAGE -->
@@ -1478,7 +1578,7 @@
             <span id="mapCountBadge" style="text-transform:none;">0 pinned</span>
           </div>
           <div id="spendingMap"></div>
-          <div id="mapOfflineHint" class="converted-hint" style="margin-top:8px;" data-i18n="mapHint">Tap "📍 Get Location" when adding or editing an entry to pin it here. Map tiles need internet.</div>
+          <div id="mapOfflineHint" class="converted-hint" style="margin-top:8px;" data-i18n="mapHint">Tap "📍 Pin GPS" when adding or editing an entry to pin it here. Map tiles need internet.</div>
           <div id="mapPinList" class="map-pin-list"></div>
         </div>
       </div>
@@ -1504,36 +1604,39 @@
         </div>
       </div>
 
+      <div id="statsScopedBody" class="stats-scoped-body">
+        <div class="card">
+          <div class="card-label">
+            <span data-i18n="catShare">Category Share</span>
+            <span id="statsPeriodBadge" style="text-transform:none;"></span>
+          </div>
+          <div id="donutContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">
+            <span data-i18n="paymentBreakdown">Payment Breakdown</span>
+            <span id="payPeriodBadge" style="text-transform:none;"></span>
+          </div>
+          <div id="paymentStats"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">
+            <span data-i18n="ratingInsights">Rating Insights</span>
+            <span id="ratingPeriodBadge" style="font-size:10px;text-transform:none;font-weight:500;"></span>
+          </div>
+          <div id="ratingStats" class="empty">No rated entries yet</div>
+        </div>
+      </div>
+
+      <!-- Independent Global 10-Day Timeline (stays rock-steady when switching months) -->
       <div class="card">
         <div class="card-label">
           <span data-i18n="dailyTrend">Daily Spending Trend</span>
-          <span data-i18n="swipe10Hint" style="font-size:10px;text-transform:none;font-weight:500;">Swipe ‹ › · 10 days</span>
+          <span id="trendActiveInfo" style="font-size:11px;text-transform:none;font-weight:600;color:var(--accent);">10 days · Tap bar</span>
         </div>
         <div id="trendContainer"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">
-          <span data-i18n="catShare">Category Share</span>
-          <span id="statsPeriodBadge" style="text-transform:none;"></span>
-        </div>
-        <div id="donutContainer"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">
-          <span data-i18n="paymentBreakdown">Payment Breakdown</span>
-          <span id="payPeriodBadge" style="text-transform:none;"></span>
-        </div>
-        <div id="paymentStats"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-label">
-          <span data-i18n="ratingInsights">Rating Insights</span>
-          <span id="ratingPeriodBadge" style="font-size:10px;text-transform:none;font-weight:500;"></span>
-        </div>
-        <div id="ratingStats" class="empty">No rated entries yet</div>
       </div>
     </section>
 
@@ -1563,7 +1666,9 @@
         <div id="fxUnitRate" class="converted-hint" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);"></div>
       </div>
 
-      <button class="primary-btn" onclick="fetchLiveRates(true)" data-i18n="refreshRates">Refresh Rates Now</button>
+      <button id="fxRefreshBtn" class="primary-btn" onclick="fetchLiveRates(true)">
+        <span data-i18n="refreshRates">Refresh Rates Now</span>
+      </button>
 
       <div class="card">
         <div class="card-label" data-i18n="allCurComp">All Currencies Comparison</div>
@@ -1602,7 +1707,7 @@
       <div class="card">
         <div class="card-label" data-i18n="rateStatus">Exchange Rate Status</div>
         <div id="rateStatusText" style="font-size:13px;color:var(--ink-2);margin-bottom:10px;">Loading rates...</div>
-        <button class="secondary-btn" style="width:100%;" onclick="fetchLiveRates(true)" data-i18n="updateRates">Update Rates Now</button>
+        <button id="settingsRateBtn" class="secondary-btn" style="width:100%;" onclick="fetchLiveRates(true)" data-i18n="updateRates">Update Rates Now</button>
       </div>
 
       <div class="card">
@@ -1641,7 +1746,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v4.0</div>
+      <div class="version-footer">LEDGER · ATELIER v4.1</div>
     </section>
   </main>
 
@@ -1685,6 +1790,10 @@
         </div>
       </div>
       <div class="field-group">
+        <div class="field-lbl" data-i18n="category">Category</div>
+        <select id="editCategory"></select>
+      </div>
+      <div class="field-group">
         <div class="field-lbl" data-i18n="memoLabel">Memo / Description</div>
         <textarea id="editNote" placeholder="Add or edit memo..." data-i18n-ph="memoPh"></textarea>
       </div>
@@ -1725,7 +1834,7 @@
   <nav class="bottom-nav">
     <button id="nav-history" class="nav-btn" onclick="switchTab('history', 'history', this)">
       <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      <span data-i18n="tabHistory">History</span>
+      <span data-i18n="tabHistory">Ledger</span>
     </button>
     <button id="nav-stats" class="nav-btn" onclick="switchTab('stats', 'stats', this)">
       <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
@@ -1787,6 +1896,7 @@
         memoLabel: 'Memo / Description',
         memoPh: 'Write a memo or description for this entry...',
         saveEntry: 'Save Entry',
+        savedBtn: 'Saved',
         save: 'Save',
         addBtn: 'Add',
         saveChanges: 'Save Changes',
@@ -1814,7 +1924,7 @@
         scopeAll: 'All',
         catShare: 'Category Share',
         dailyTrend: 'Daily Spending Trend',
-        swipe10Hint: 'Swipe ‹ › · 10 days',
+        swipe10Hint: '10 days · Tap bar',
         paymentBreakdown: 'Payment Breakdown',
         ratingInsights: 'Rating Insights',
         noEntriesForRating: 'No entries with this rating',
@@ -1826,6 +1936,7 @@
         fromCur: 'From Currency',
         toCur: 'To Currency',
         refreshRates: 'Refresh Rates Now',
+        updatingRates: 'Updating...',
         allCurComp: 'All Currencies Comparison',
         languageSetting: 'System Language / 语言',
         langHint: 'Only changes interface language; transaction records remain untouched.',
@@ -1898,6 +2009,7 @@
         memoLabel: '备忘 / 描述',
         memoPh: '添加这笔消费的备忘说明...',
         saveEntry: '保存记录',
+        savedBtn: '已保存',
         save: '保存',
         addBtn: '添加',
         saveChanges: '保存修改',
@@ -1925,7 +2037,7 @@
         scopeAll: '全部',
         catShare: '分类占比',
         dailyTrend: '单日消费趋势',
-        swipe10Hint: '左右滑 · 同屏 10 天',
+        swipe10Hint: '10 天视图 · 点击看详情',
         paymentBreakdown: '支付方式占比',
         ratingInsights: '评分洞察',
         noEntriesForRating: '该评分下暂无消费记录',
@@ -1937,6 +2049,7 @@
         fromCur: '原币种',
         toCur: '目标币种',
         refreshRates: '立即刷新汇率',
+        updatingRates: '正在更新...',
         allCurComp: '多币种实时对照',
         languageSetting: '系统语言 / Language',
         langHint: '仅切换界面系统语言，不影响你保存的消费记录内容。',
@@ -1998,7 +2111,6 @@
     };
 
     const DEFAULT_PAYMENTS = ['Alipay', 'WeChat Pay', 'Card', 'Cash', 'Apple Pay', 'Transfer'];
-    // Curated botanical & mineral earth palette
     const CHART_COLORS = ['#1e4d40', '#c2882a', '#b84a39', '#4a6670', '#7c6a5b', '#6d8a7d', '#a39a8e', '#c9b99b'];
 
     const FULL_DEFAULT_CATEGORIES = {
@@ -2075,6 +2187,14 @@
     let editRatingVal = 0;
     let savedScrollY = 0;
 
+    // Anti-flicker & gesture guard states
+    let trendDirty = true;
+    let selectedTrendDate = '';
+    let lastSwipeTime = 0;
+    let statsSwapTimer = null;
+    let toastTimer = null;
+    let saveBtnTimer = null;
+
     let addLocation = null;
     let editLocation = null;
     let leafletMap = null;
@@ -2117,6 +2237,17 @@
       return convertCurrency(Number(tx.amount || 0), origCur, base);
     }
 
+    function updatePageTitle() {
+      const titleMap = {
+        add: t('titleAdd'),
+        history: t('titleHistory'),
+        stats: t('titleStats'),
+        fx: t('titleFx'),
+        settings: t('titleSettings')
+      };
+      document.getElementById('pageTitle').textContent = titleMap[currentTabKey] || t('titleAdd');
+    }
+
     function jumpToSettings() {
       const btn = document.getElementById('nav-settings');
       if (btn) switchTab('settings', 'settings', btn);
@@ -2124,12 +2255,14 @@
 
     function changeBaseCurrency(newBase) {
       state.baseCurrency = newBase || 'CNY';
+      trendDirty = true;
       saveState();
       updateCurrencyLabels();
       updateRateStatusUI();
       updateConvertedHint();
       renderHistory();
-      renderStats();
+      renderScopedStats(false);
+      if (currentTabKey === 'stats') renderTrendChart();
       showToast(`${t('convertedLabel')}: ${state.baseCurrency}`);
     }
 
@@ -2160,15 +2293,7 @@
         el.placeholder = t(k);
       });
 
-      const titleMap = {
-        add: t('titleAdd'),
-        history: t('titleHistory'),
-        stats: t('titleStats'),
-        fx: t('titleFx'),
-        settings: t('titleSettings')
-      };
-      document.getElementById('pageTitle').textContent = titleMap[currentTabKey] || t('titleAdd');
-
+      updatePageTitle();
       document.getElementById('ratingLabel').textContent = t('ratingLabels')[selectedRating] || t('unrated');
       updateCurrencyLabels();
       updateLocUI('add');
@@ -2180,11 +2305,14 @@
       renderCategories();
       renderManageCategories();
       renderHistory();
-      renderStats();
+      renderScopedStats(false);
+      trendDirty = true;
+      if (currentTabKey === 'stats') renderTrendChart();
       calcFX();
     }
 
     function setLanguage(lang) {
+      if (uiLang === lang) return;
       uiLang = lang === 'zh' ? 'zh' : 'en';
       localStorage.setItem(LANG_KEY, uiLang);
       applyLanguage();
@@ -2203,6 +2331,7 @@
     }
 
     function setStatsScope(scope) {
+      if (statsScope === scope) return;
       statsScope = scope;
       document.getElementById('scopeMonthBtn').classList.toggle('active', scope === 'month');
       document.getElementById('scopeYearBtn').classList.toggle('active', scope === 'year');
@@ -2210,7 +2339,7 @@
       document.getElementById('statsMonthSwitcher').style.display = scope === 'month' ? 'flex' : 'none';
       document.getElementById('statsYearSwitcher').style.display = scope === 'year' ? 'flex' : 'none';
       document.getElementById('statsYearLabel').textContent = String(statsYear);
-      renderStats();
+      renderScopedStats(true);
     }
 
     function syncMonthFilter(val) {
@@ -2219,13 +2348,17 @@
       document.getElementById('statsMonthFilter').value = val;
       statsYear = parseInt(val.slice(0, 4), 10) || statsYear;
       document.getElementById('statsYearLabel').textContent = String(statsYear);
-      renderHistory();
-      renderStats();
+      if (currentTabKey === 'history') renderHistory();
+      if (currentTabKey === 'stats') renderScopedStats(true);
     }
 
     function shiftMonth(delta) {
-      const current = document.getElementById('statsMonthFilter').value || document.getElementById('monthFilter').value;
-      const [y, m] = current.split('-').map(Number);
+      const now = new Date();
+      const fallback = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+      const current = document.getElementById('statsMonthFilter').value || document.getElementById('monthFilter').value || fallback;
+      const parts = current.split('-').map(Number);
+      const y = parts[0] || now.getFullYear();
+      const m = parts[1] || (now.getMonth() + 1);
       const d = new Date(y, (m - 1) + delta, 1);
       syncMonthFilter(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`);
     }
@@ -2233,7 +2366,7 @@
     function shiftYear(delta) {
       statsYear += delta;
       document.getElementById('statsYearLabel').textContent = String(statsYear);
-      renderStats();
+      renderScopedStats(true);
     }
 
     function getStatsPeriodInfo() {
@@ -2316,6 +2449,12 @@
     }
 
     async function fetchLiveRates(manual = false) {
+      const fxBtn = document.getElementById('fxRefreshBtn');
+      const setBtn = document.getElementById('settingsRateBtn');
+      if (manual) {
+        if (fxBtn) fxBtn.querySelector('span').textContent = t('updatingRates');
+        if (setBtn) setBtn.textContent = t('updatingRates');
+      }
       try {
         const res = await fetch('https://open.er-api.com/v6/latest/CNY');
         if (!res.ok) throw new Error('Network error');
@@ -2325,16 +2464,25 @@
           ratesUpdatedAt = formatMinuteTimestamp(new Date());
           localStorage.setItem(RATES_KEY, JSON.stringify(ratesFromCNY));
           localStorage.setItem(RATES_TIME_KEY, ratesUpdatedAt);
+          trendDirty = true;
           updateRateStatusUI();
           updateConvertedHint();
-          renderHistory();
-          renderStats();
+          if (currentTabKey === 'history') renderHistory();
+          if (currentTabKey === 'stats') {
+            renderScopedStats(false);
+            renderTrendChart();
+          }
           calcFX();
           if (manual) showToast(`${t('rateTime')}: ${ratesUpdatedAt}`);
         }
       } catch {
         updateRateStatusUI();
-        if (manual) showToast(`${t('offlineDefault')} · ${getRateTimeLabel()}`);
+        if (manual) showToast(`${t('offlineDefault')} · ${getRateTimeLabel()}`, true);
+      } finally {
+        if (manual) {
+          if (fxBtn) fxBtn.querySelector('span').textContent = t('refreshRates');
+          if (setBtn) setBtn.textContent = t('updateRates');
+        }
       }
     }
 
@@ -2342,11 +2490,13 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function showToast(msg) {
+    function showToast(msg, warn = false) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      document.getElementById('toastText').textContent = msg;
+      el.classList.toggle('warn', warn);
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2000);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
     }
 
     function lockScroll() {
@@ -2389,6 +2539,17 @@
       if (currentVal) sel.value = currentVal;
     }
 
+    function populateEditCategorySelect(tx) {
+      const sel = document.getElementById('editCategory');
+      if (!sel) return;
+      const cats = [...(state.categories[tx.type] || state.categories.expense)];
+      if (!cats.some(c => c.id === tx.categoryId)) {
+        cats.unshift({ id: tx.categoryId, name: tx.categoryName || 'Other', emoji: tx.categoryEmoji || '🏷️' });
+      }
+      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.name)}</option>`).join('');
+      sel.value = tx.categoryId;
+    }
+
     function init() {
       populateCurrencySelects();
       const now = new Date();
@@ -2408,19 +2569,39 @@
           if (e.target === el) e.preventDefault();
         }, { passive: false });
       });
+
+      window.addEventListener('resize', () => {
+        trendDirty = true;
+        if (currentTabKey === 'stats') renderTrendChart();
+      });
     }
 
     function switchTab(id, key, btn) {
+      if (currentTabKey === key) return;
       currentTabKey = key;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + id).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      applyLanguage();
-      if (id === 'history' && historyView === 'map') renderSpendingMap();
+      updatePageTitle();
+
+      if (id === 'history') {
+        renderHistory();
+        if (historyView === 'map') renderSpendingMap();
+      } else if (id === 'stats') {
+        renderScopedStats(false);
+        if (trendDirty) renderTrendChart();
+      } else if (id === 'fx') {
+        calcFX();
+      } else if (id === 'settings') {
+        updateRateStatusUI();
+        renderManagePayments();
+        renderManageCategories();
+      }
     }
 
     function setHistoryView(view) {
+      if (historyView === view) return;
       historyView = view;
       document.getElementById('histListBtn').classList.toggle('active', view === 'list');
       document.getElementById('histMapBtn').classList.toggle('active', view === 'map');
@@ -2457,7 +2638,7 @@
 
     function captureLocation(target) {
       if (!navigator.geolocation) {
-        showToast('Geolocation not supported');
+        showToast('Geolocation not supported', true);
         return;
       }
       const consented = localStorage.getItem(LOC_CONSENT_KEY);
@@ -2482,7 +2663,7 @@
         },
         () => {
           updateLocUI(target);
-          showToast('GPS unavailable');
+          showToast('GPS unavailable', true);
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
       );
@@ -2583,9 +2764,9 @@
         : cats;
 
       grid.innerHTML = visibleCats.map(c => `
-        <button class="cat-item ${c.id === selectedCategory ? 'selected' : ''}" onclick="selectCategory('${c.id}')">
+        <button class="cat-item ${c.id === selectedCategory ? 'selected' : ''}" onclick="selectCategory('${escapeHtml(c.id)}')">
           <span class="cat-emoji">${c.emoji}</span>
-          <span class="cat-name">${c.name}</span>
+          <span class="cat-name">${escapeHtml(c.name)}</span>
         </button>
       `).join('');
 
@@ -2689,11 +2870,32 @@
       }
     }
 
+    function triggerAmountShake() {
+      const card = document.getElementById('amountCard');
+      card.classList.remove('shake-error');
+      void card.offsetWidth;
+      card.classList.add('shake-error');
+      setTimeout(() => card.classList.remove('shake-error'), 450);
+    }
+
+    function triggerSaveButtonFeedback() {
+      const btn = document.getElementById('saveEntryBtn');
+      if (!btn) return;
+      clearTimeout(saveBtnTimer);
+      btn.classList.add('saved-state');
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>${t('savedBtn')}</span>`;
+      saveBtnTimer = setTimeout(() => {
+        btn.classList.remove('saved-state');
+        btn.innerHTML = `<span data-i18n="saveEntry">${t('saveEntry')}</span>`;
+      }, 950);
+    }
+
     function saveTransaction() {
       const amount = parseFloat(document.getElementById('amountInput').value);
       const date = document.getElementById('dateInput').value;
       if (!amount || amount <= 0) {
-        showToast(t('enterAmountHint'));
+        triggerAmountShake();
+        showToast(t('enterAmountHint'), true);
         return;
       }
       if (!date) return;
@@ -2725,7 +2927,10 @@
       }
 
       state.transactions.unshift(tx);
+      trendDirty = true;
       saveState();
+
+      // Clear form & play tactile confirmation
       document.getElementById('amountInput').value = '';
       document.getElementById('placeInput').value = '';
       document.getElementById('noteInput').value = '';
@@ -2733,7 +2938,8 @@
       updateLocUI('add');
       setRating(0);
       updateConvertedHint();
-      showToast(t('savedToast'));
+      triggerSaveButtonFeedback();
+      showToast(`${cat.emoji} ${formatMoney(amount, currency)} · ${t('savedToast')}`);
     }
 
     function setFilter(f, el) {
@@ -2778,7 +2984,7 @@
         const unratedCount = monthTx.filter(tx => !tx.rating).length;
         insightsEl.innerHTML = `
           <span class="insight-pill">${formatMoney(avgDay, base, 0)}/${uiLang === 'zh' ? '活跃日' : 'day'}</span>
-          <span class="insight-pill">Top · ${topCat[0]}</span>
+          <span class="insight-pill">Top · ${escapeHtml(topCat[0])}</span>
           ${unratedCount ? `<span class="insight-pill warn">${unratedCount} ${t('unrated')}</span>` : ''}
         `;
       } else {
@@ -2827,7 +3033,7 @@
                       <button class="tx-swipe-del-btn" onclick="deleteTx('${r.id}')">🗑 ${t('deleteBtn')}</button>
                     </div>
                     <div class="tx-row" data-id="${r.id}">
-                      <div class="tx-left" onclick="openDetailModal('${r.id}')">
+                      <div class="tx-left" onclick="handleRowTap('${r.id}', this.closest('.tx-row'))">
                         <div class="tx-icon">${r.categoryEmoji}</div>
                         <div class="tx-meta">
                           <div class="tx-title">${escapeHtml(r.categoryName)}${r.rating ? ` · <span style="color:var(--brass);">${'★'.repeat(r.rating)}</span>` : ''}${typeof r.lat === 'number' ? ' · 📍' : ''}</div>
@@ -2836,8 +3042,8 @@
                         </div>
                       </div>
                       <div class="tx-right">
-                        <div class="tx-amount ${r.type}" onclick="openDetailModal('${r.id}')">${r.type === 'expense' ? '-' : '+'}${origStr}</div>
-                        ${showConv ? `<div class="tx-orig" onclick="openDetailModal('${r.id}')">≈ ${formatMoney(convVal, base)}</div>` : ''}
+                        <div class="tx-amount ${r.type}" onclick="handleRowTap('${r.id}', this.closest('.tx-row'))">${r.type === 'expense' ? '-' : '+'}${origStr}</div>
+                        ${showConv ? `<div class="tx-orig" onclick="handleRowTap('${r.id}', this.closest('.tx-row'))">≈ ${formatMoney(convVal, base)}</div>` : ''}
                         <button class="tx-edit-pill" onclick="event.stopPropagation();openEditModal('${r.id}')">${r.rating ? t('editBtn') : t('rateBtn')}</button>
                       </div>
                     </div>
@@ -2852,6 +3058,16 @@
       }
 
       if (historyView === 'map') renderSpendingMap();
+    }
+
+    function handleRowTap(id, rowEl) {
+      if (Date.now() - lastSwipeTime < 280) return;
+      if (rowEl && rowEl.dataset.open === '1') {
+        rowEl.style.transform = 'translateX(0px)';
+        rowEl.dataset.open = '0';
+        return;
+      }
+      openDetailModal(id);
     }
 
     function bindSwipeEvents() {
@@ -2895,6 +3111,7 @@
 
         row.addEventListener('touchend', () => {
           if (!swiping) return;
+          lastSwipeTime = Date.now();
           row.classList.remove('dragging');
           if (dx <= -122) {
             deleteTx(row.dataset.id);
@@ -2961,7 +3178,7 @@
 
     function openDetailFromRating(id) {
       document.getElementById('ratingModal').classList.remove('open');
-      openDetailModal(id);
+      setTimeout(() => openDetailModal(id), 120);
     }
 
     function openDetailModal(id) {
@@ -3016,7 +3233,7 @@
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(detailMiniMap);
           L.marker([tx.lat, tx.lng]).addTo(detailMiniMap);
           detailMiniMap.invalidateSize();
-        }, 120);
+        }, 160);
       }
     }
 
@@ -3034,6 +3251,7 @@
       if (!tx) return;
       editingTxId = id;
       setEditRating(tx.rating || 0);
+      populateEditCategorySelect(tx);
       document.getElementById('editNote').value = tx.note || '';
       document.getElementById('editPlace').value = tx.place || '';
       document.getElementById('editDate').value = tx.date || '';
@@ -3063,10 +3281,19 @@
       if (!tx) return;
       const amt = parseFloat(document.getElementById('editAmount').value);
       if (!amt || amt <= 0) {
-        showToast(t('enterAmountHint'));
+        showToast(t('enterAmountHint'), true);
         return;
       }
       const cur = document.getElementById('editCurrency').value;
+      const chosenCatId = document.getElementById('editCategory').value;
+      const catPool = state.categories[tx.type] || state.categories.expense;
+      const matchedCat = catPool.find(c => c.id === chosenCatId);
+      if (matchedCat) {
+        tx.categoryId = matchedCat.id;
+        tx.categoryName = matchedCat.name;
+        tx.categoryEmoji = matchedCat.emoji;
+      }
+
       tx.rating = editRatingVal;
       tx.note = document.getElementById('editNote').value.trim();
       tx.place = document.getElementById('editPlace').value.trim();
@@ -3085,198 +3312,237 @@
         tx.baseAmount = Number(convertToCNY(amt, cur).toFixed(2));
         tx.rateTime = cur === getBaseCurrency() ? '' : getRateTimeLabel();
       }
+      trendDirty = true;
       saveState();
       closeEditModal();
       renderHistory();
-      renderStats();
+      renderScopedStats(false);
+      if (currentTabKey === 'stats') renderTrendChart();
       showToast(t('updatedToast'));
     }
 
     function deleteTx(id) {
       state.transactions = state.transactions.filter(item => item.id !== id);
+      trendDirty = true;
       saveState();
       renderHistory();
-      renderStats();
+      renderScopedStats(false);
+      if (currentTabKey === 'stats') renderTrendChart();
       showToast(t('deletedToast'));
     }
 
-    function renderStats() {
-      const base = getBaseCurrency();
-      const period = getStatsPeriodInfo();
-      document.getElementById('statsPeriodBadge').textContent = period.label;
-      document.getElementById('payPeriodBadge').textContent = period.label;
-      document.getElementById('ratingPeriodBadge').textContent = period.label;
+    // Scoped Stats (Month / Year / All) with smooth, non-jarring transition
+    function renderScopedStats(animate = false) {
+      const body = document.getElementById('statsScopedBody');
+      const paint = () => {
+        const base = getBaseCurrency();
+        const period = getStatsPeriodInfo();
+        document.getElementById('statsPeriodBadge').textContent = period.label;
+        document.getElementById('payPeriodBadge').textContent = period.label;
+        document.getElementById('ratingPeriodBadge').textContent = period.label;
 
-      const scopedAll = state.transactions.filter(period.filter);
-      const expTx = scopedAll.filter(tx => tx.type === 'expense');
-      const total = expTx.reduce((s, tx) => s + getTxAmountInBase(tx), 0);
+        const scopedAll = state.transactions.filter(period.filter);
+        const expTx = scopedAll.filter(tx => tx.type === 'expense');
+        const total = expTx.reduce((s, tx) => s + getTxAmountInBase(tx), 0);
 
-      // Refined thin-ring Donut Chart
-      const donutEl = document.getElementById('donutContainer');
-      if (!expTx.length || total <= 0) {
-        donutEl.innerHTML = `<div class="empty">${t('noExpPeriod')}</div>`;
-      } else {
-        const map = {};
-        expTx.forEach(tx => {
-          const k = `${tx.categoryEmoji} ${tx.categoryName}`;
-          map[k] = (map[k] || 0) + getTxAmountInBase(tx);
-        });
-        const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
-        const radius = 56;
-        const circumference = 2 * Math.PI * radius;
-        let offset = 0;
-        const slices = sorted.map(([name, val], i) => {
-          const frac = val / total;
-          const len = Math.max(0, frac * circumference - (sorted.length > 1 ? 2.5 : 0));
-          const color = CHART_COLORS[i % CHART_COLORS.length];
-          const seg = `<circle cx="70" cy="70" r="${radius}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="butt" stroke-dasharray="${len} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)" />`;
-          offset += frac * circumference;
-          return { seg, name, val, pct: Math.round(frac * 100), color };
-        });
-        donutEl.innerHTML = `
-          <div class="donut-wrap">
-            <svg width="140" height="140" viewBox="0 0 140 140">
-              <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#f2efe9" stroke-width="14" />
-              ${slices.map(s => s.seg).join('')}
-              <text x="70" y="65" text-anchor="middle" font-size="10" fill="#8c857b" font-weight="600" letter-spacing="0.8">${base}</text>
-              <text x="70" y="84" text-anchor="middle" font-size="16" fill="#1c1a17" font-weight="700" font-family="Georgia, serif">${formatMoney(total, base, 0)}</text>
-            </svg>
-            <div class="donut-legend">
-              ${slices.slice(0, 7).map(s => `
-                <div class="legend-item">
-                  <div class="legend-left">
-                    <span class="legend-dot" style="background:${s.color}"></span>
-                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);">${s.name}</span>
+        // Thin-ring Donut Chart
+        const donutEl = document.getElementById('donutContainer');
+        if (!expTx.length || total <= 0) {
+          donutEl.innerHTML = `<div class="empty">${t('noExpPeriod')}</div>`;
+        } else {
+          const map = {};
+          expTx.forEach(tx => {
+            const k = `${tx.categoryEmoji} ${tx.categoryName}`;
+            map[k] = (map[k] || 0) + getTxAmountInBase(tx);
+          });
+          const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+          const radius = 56;
+          const circumference = 2 * Math.PI * radius;
+          let offset = 0;
+          const slices = sorted.map(([name, val], i) => {
+            const frac = val / total;
+            const len = Math.max(0, frac * circumference - (sorted.length > 1 ? 2.5 : 0));
+            const color = CHART_COLORS[i % CHART_COLORS.length];
+            const seg = `<circle cx="70" cy="70" r="${radius}" fill="none" stroke="${color}" stroke-width="14" stroke-dasharray="${len} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)" />`;
+            offset += frac * circumference;
+            return { seg, name, val, pct: Math.round(frac * 100), color };
+          });
+          donutEl.innerHTML = `
+            <div class="donut-wrap">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#f2efe9" stroke-width="14" />
+                ${slices.map(s => s.seg).join('')}
+                <text x="70" y="65" text-anchor="middle" font-size="10" fill="#8c857b" font-weight="600" letter-spacing="0.8">${base}</text>
+                <text x="70" y="84" text-anchor="middle" font-size="16" fill="#1c1a17" font-weight="700" font-family="Georgia, serif">${formatMoney(total, base, 0)}</text>
+              </svg>
+              <div class="donut-legend">
+                ${slices.slice(0, 7).map(s => `
+                  <div class="legend-item">
+                    <div class="legend-left">
+                      <span class="legend-dot" style="background:${s.color}"></span>
+                      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);">${escapeHtml(s.name)}</span>
+                    </div>
+                    <span style="color:var(--ink-2);">${s.pct}% · ${formatMoney(s.val, base, 0)}</span>
                   </div>
-                  <span style="color:var(--ink-2);">${s.pct}% · ${formatMoney(s.val, base, 0)}</span>
-                </div>
-              `).join('')}
+                `).join('')}
+              </div>
             </div>
-          </div>
-        `;
-      }
+          `;
+        }
 
-      // Daily Spending Trend: architectural bars, native smooth scroll, exact 10 days per viewport
+        // Payment Breakdown
+        const payEl = document.getElementById('paymentStats');
+        if (!expTx.length) {
+          payEl.innerHTML = `<div class="empty">${t('noPay')}</div>`;
+        } else {
+          const pMap = {};
+          expTx.forEach(tx => { pMap[tx.payment || 'Other'] = (pMap[tx.payment || 'Other'] || 0) + getTxAmountInBase(tx); });
+          const sortedP = Object.entries(pMap).sort((a, b) => b[1] - a[1]);
+          payEl.innerHTML = sortedP.map(([name, val]) => {
+            const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+            return `
+              <div class="bar-row">
+                <div class="bar-top">
+                  <span>${escapeHtml(name)}</span>
+                  <span style="color:var(--ink-2);">${formatMoney(val, base)} (${pct}%)</span>
+                </div>
+                <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Rating Insights
+        const rated = scopedAll.filter(tx => tx.rating > 0);
+        const ratingBox = document.getElementById('ratingStats');
+        if (!rated.length) {
+          ratingBox.innerHTML = t('noRated');
+          ratingBox.className = 'empty';
+        } else {
+          const avg = rated.reduce((s, tx) => s + tx.rating, 0) / rated.length;
+          ratingBox.className = '';
+          ratingBox.innerHTML = `
+            <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--ink);"><span style="color:var(--brass);">★</span> ${avg.toFixed(1)} / 5 <span style="color:var(--muted);font-weight:500;">(${rated.length})</span></div>
+            ${[5,4,3,2,1].map(star => {
+              const cnt = rated.filter(tx => tx.rating === star).length;
+              const pct = Math.round((cnt / rated.length) * 100);
+              const disabledAttr = cnt > 0 ? '' : 'disabled';
+              const handler = cnt > 0 ? `onclick="openRatingModal(${star})"` : '';
+              return `
+                <button type="button" class="rating-rank-btn" ${disabledAttr} ${handler}>
+                  <div class="bar-top" style="font-size:12px;">
+                    <span style="color:var(--brass);">${'★'.repeat(star)}</span>
+                    <span style="color:var(--ink-2);">${cnt} (${pct}%)${cnt > 0 ? ' <span style="color:var(--accent);font-weight:700;">›</span>' : ''}</span>
+                  </div>
+                  <div class="bar-bg" style="height:5px;"><div class="bar-fill" style="width:${pct}%;background:var(--brass);"></div></div>
+                </button>
+              `;
+            }).join('')}
+          `;
+        }
+      };
+
+      if (!animate || !body) {
+        paint();
+        return;
+      }
+      clearTimeout(statsSwapTimer);
+      body.classList.add('switching');
+      statsSwapTimer = setTimeout(() => {
+        paint();
+        requestAnimationFrame(() => body.classList.remove('switching'));
+      }, 95);
+    }
+
+    // Independent Global 10-Day Trend Chart (zero flicker on month switch, pre-sized columns, tap-to-inspect)
+    function renderTrendChart() {
+      const base = getBaseCurrency();
       const trendEl = document.getElementById('trendContainer');
+      const infoEl = document.getElementById('trendActiveInfo');
+      if (!trendEl) return;
+
       const allExpTx = state.transactions.filter(tx => tx.type === 'expense');
       if (!allExpTx.length) {
         trendEl.innerHTML = `<div class="empty">${t('noTrend')}</div>`;
-      } else {
-        const dayMap = {};
-        allExpTx.forEach(tx => {
-          dayMap[tx.date] = (dayMap[tx.date] || 0) + getTxAmountInBase(tx);
-        });
-        const sortedDates = Object.keys(dayMap).sort();
-        const earliestStr = sortedDates[0];
-        const todayStr = formatDateYMD(new Date());
-        const latestStr = sortedDates[sortedDates.length - 1] > todayStr ? sortedDates[sortedDates.length - 1] : todayStr;
+        if (infoEl) infoEl.textContent = t('swipe10Hint');
+        trendDirty = false;
+        return;
+      }
 
-        const [ey, em, ed] = earliestStr.split('-').map(Number);
-        const [ly, lm, ld] = latestStr.split('-').map(Number);
-        let startDate = new Date(ey, em - 1, ed);
-        const endDate = new Date(ly, lm - 1, ld);
+      const dayMap = {};
+      allExpTx.forEach(tx => {
+        dayMap[tx.date] = (dayMap[tx.date] || 0) + getTxAmountInBase(tx);
+      });
+      const sortedDates = Object.keys(dayMap).sort();
+      const earliestStr = sortedDates[0];
+      const todayStr = formatDateYMD(new Date());
+      const latestStr = sortedDates[sortedDates.length - 1] > todayStr ? sortedDates[sortedDates.length - 1] : todayStr;
 
-        const minStart = new Date(endDate);
-        minStart.setDate(minStart.getDate() - 9);
-        if (startDate > minStart) startDate = minStart;
+      const [ey, em, ed] = earliestStr.split('-').map(Number);
+      const [ly, lm, ld] = latestStr.split('-').map(Number);
+      let startDate = new Date(ey, em - 1, ed);
+      const endDate = new Date(ly, lm - 1, ld);
 
-        const days = [];
-        for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-          const ds = formatDateYMD(d);
-          days.push({ date: ds, val: dayMap[ds] || 0 });
-        }
-        const maxVal = Math.max(...days.map(x => x.val), 1);
+      const minStart = new Date(endDate);
+      minStart.setDate(minStart.getDate() - 9);
+      if (startDate > minStart) startDate = minStart;
 
-        trendEl.innerHTML = `
-          <div id="trendScrollBox" class="trend-scroll">
-            <div id="trendBarsInner" class="trend-bars">
-              ${days.map(item => {
-                const mmdd = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
-                const isZero = item.val <= 0;
-                const hPct = isZero ? 0 : Math.max(8, Math.round((item.val / maxVal) * 100));
-                const isToday = item.date === todayStr;
-                return `
-                  <div class="trend-col ${isToday ? 'active' : ''}">
-                    <div class="trend-val">${isZero ? '' : Math.round(item.val)}</div>
-                    <div class="trend-bar-area">
-                      ${isZero
-                        ? `<div class="trend-dot-zero"></div>`
-                        : `<div class="trend-fill" style="height:${hPct}%;" title="${item.date}: ${formatMoney(item.val, base)}"></div>`
-                      }
-                    </div>
-                    <div class="trend-lbl">${mmdd}</div>
+      const days = [];
+      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+        const ds = formatDateYMD(d);
+        days.push({ date: ds, val: dayMap[ds] || 0 });
+      }
+      const maxVal = Math.max(...days.map(x => x.val), 1);
+
+      if (!selectedTrendDate || !days.some(x => x.date === selectedTrendDate)) {
+        selectedTrendDate = todayStr;
+      }
+
+      // Compute exact column width synchronously BEFORE DOM insertion to eliminate resize jump
+      const usableWidth = Math.max(260, (trendEl.clientWidth || (Math.min(window.innerWidth, 560) - 64)) - 14);
+      const colW = Math.floor(usableWidth / 10);
+
+      trendEl.innerHTML = `
+        <div id="trendScrollBox" class="trend-scroll">
+          <div class="trend-bars">
+            ${days.map(item => {
+              const mmdd = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
+              const isZero = item.val <= 0;
+              const hPct = isZero ? 0 : Math.max(8, Math.round((item.val / maxVal) * 100));
+              const isSel = item.date === selectedTrendDate;
+              return `
+                <div class="trend-col ${isSel ? 'selected' : ''}" data-date="${item.date}" data-val="${item.val.toFixed(2)}" style="width:${colW}px;flex-basis:${colW}px;" onclick="selectTrendDay('${item.date}', ${item.val.toFixed(2)}, this)">
+                  <div class="trend-val">${isZero ? '' : Math.round(item.val)}</div>
+                  <div class="trend-bar-area">
+                    ${isZero
+                      ? `<div class="trend-dot-zero"></div>`
+                      : `<div class="trend-fill" style="height:${hPct}%;"></div>`
+                    }
                   </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-
-        requestAnimationFrame(() => {
-          const sc = document.getElementById('trendScrollBox');
-          if (!sc) return;
-          const usableWidth = Math.max(260, sc.clientWidth - 14);
-          const colW = Math.floor(usableWidth / 10);
-          sc.querySelectorAll('.trend-col').forEach(col => {
-            col.style.width = `${colW}px`;
-            col.style.flexBasis = `${colW}px`;
-          });
-          setTimeout(() => {
-            sc.scrollLeft = sc.scrollWidth;
-          }, 20);
-        });
-      }
-
-      // Payment Breakdown
-      const payEl = document.getElementById('paymentStats');
-      if (!expTx.length) {
-        payEl.innerHTML = `<div class="empty">${t('noPay')}</div>`;
-      } else {
-        const pMap = {};
-        expTx.forEach(tx => { pMap[tx.payment || 'Other'] = (pMap[tx.payment || 'Other'] || 0) + getTxAmountInBase(tx); });
-        const sortedP = Object.entries(pMap).sort((a, b) => b[1] - a[1]);
-        payEl.innerHTML = sortedP.map(([name, val]) => {
-          const pct = total > 0 ? Math.round((val / total) * 100) : 0;
-          return `
-            <div class="bar-row">
-              <div class="bar-top">
-                <span>${escapeHtml(name)}</span>
-                <span style="color:var(--ink-2);">${formatMoney(val, base)} (${pct}%)</span>
-              </div>
-              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Rating Insights
-      const rated = scopedAll.filter(tx => tx.rating > 0);
-      const ratingBox = document.getElementById('ratingStats');
-      if (!rated.length) {
-        ratingBox.innerHTML = t('noRated');
-        ratingBox.className = 'empty';
-      } else {
-        const avg = rated.reduce((s, tx) => s + tx.rating, 0) / rated.length;
-        ratingBox.className = '';
-        ratingBox.innerHTML = `
-          <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:var(--ink);"><span style="color:var(--brass);">★</span> ${avg.toFixed(1)} / 5 <span style="color:var(--muted);font-weight:500;">(${rated.length})</span></div>
-          ${[5,4,3,2,1].map(star => {
-            const cnt = rated.filter(tx => tx.rating === star).length;
-            const pct = Math.round((cnt / rated.length) * 100);
-            const disabledAttr = cnt > 0 ? '' : 'disabled';
-            const handler = cnt > 0 ? `onclick="openRatingModal(${star})"` : '';
-            return `
-              <button type="button" class="rating-rank-btn" ${disabledAttr} ${handler}>
-                <div class="bar-top" style="font-size:12px;">
-                  <span style="color:var(--brass);">${'★'.repeat(star)}</span>
-                  <span style="color:var(--ink-2);">${cnt} (${pct}%)${cnt > 0 ? ' <span style="color:var(--accent);font-weight:700;">›</span>' : ''}</span>
+                  <div class="trend-lbl">${mmdd}</div>
                 </div>
-                <div class="bar-bg" style="height:5px;"><div class="bar-fill" style="width:${pct}%;background:var(--brass);"></div></div>
-              </button>
-            `;
-          }).join('')}
-        `;
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const activeDay = days.find(x => x.date === selectedTrendDate) || days[days.length - 1];
+      if (infoEl && activeDay) {
+        infoEl.textContent = `${activeDay.date.slice(5)} · ${formatMoney(activeDay.val, base)}`;
       }
+
+      const sc = document.getElementById('trendScrollBox');
+      if (sc) sc.scrollLeft = sc.scrollWidth;
+      trendDirty = false;
+    }
+
+    function selectTrendDay(dateStr, val, el) {
+      selectedTrendDate = dateStr;
+      document.querySelectorAll('#trendContainer .trend-col').forEach(c => c.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+      const infoEl = document.getElementById('trendActiveInfo');
+      if (infoEl) infoEl.textContent = `${dateStr.slice(5)} · ${formatMoney(val, getBaseCurrency())}`;
     }
 
     function calcFX() {
@@ -3323,7 +3589,7 @@
       box.innerHTML = list.map(c => `
         <div class="manage-cat-item">
           <span>${c.emoji} ${escapeHtml(c.name)}</span>
-          <button class="cat-del-btn" onclick="deleteCategory('${manageType}', '${c.id}')">${t('deleteBtn')}</button>
+          <button class="cat-del-btn" onclick="deleteCategory('${manageType}', '${escapeHtml(c.id)}')">${t('deleteBtn')}</button>
         </div>
       `).join('');
     }
@@ -3434,13 +3700,14 @@
             localStorage.setItem(RATES_TIME_KEY, ratesUpdatedAt);
           }
 
+          trendDirty = true;
           saveState();
           document.getElementById('budgetInput').value = state.budget || '';
           populateCurrencySelects();
           applyLanguage();
           showToast(t('updatedToast'));
         } catch {
-          showToast('Invalid JSON');
+          showToast('Invalid JSON', true);
         }
       };
       reader.readAsText(file);
@@ -3450,6 +3717,8 @@
       if (!confirm(uiLang === 'zh' ? '确定清空本地所有账单数据吗？请确保已导出备份。' : 'Clear all local ledger data? Make sure you have exported a backup first.')) return;
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_STATE);
+      trendDirty = true;
+      document.getElementById('budgetInput').value = state.budget || '';
       populateCurrencySelects();
       applyLanguage();
       showToast(t('deletedToast'));
