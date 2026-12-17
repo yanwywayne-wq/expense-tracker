@@ -12,17 +12,20 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --bg: #f2f2f7;
-      --card: #ffffff;
-      --text: #1c1c1e;
+      --bg: #ffffff;
+      --surface: #f4f4f6;
+      --surface-strong: #e9e9ec;
+      --card: #f4f4f6;
+      --card-white: #ffffff;
+      --text: #000000;
       --muted: #8e8e93;
-      --line: #e5e5ea;
-      --accent: #007aff;
-      --green: #34c759;
+      --line: rgba(0, 0, 0, 0.06);
+      --accent: #000000;
+      --green: #000000;
       --red: #ff3b30;
-      --orange: #ff9500;
-      --radius: 18px;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --orange: #000000;
+      --radius: 26px;
+      --shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -35,7 +38,7 @@
       -webkit-touch-callout: none;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     }
 
     *::-webkit-scrollbar {
@@ -47,6 +50,7 @@
     html, body {
       scrollbar-width: none;
       -ms-overflow-style: none;
+      background: var(--bg);
     }
 
     input, textarea, select, [contenteditable="true"] {
@@ -60,7 +64,7 @@
       background: var(--bg);
       color: var(--text);
       padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
       min-height: 100vh;
     }
 
@@ -76,14 +80,14 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(242, 242, 247, 0.85);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      padding: 12px 16px 10px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      padding: 14px 18px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .title-wrap {
@@ -94,32 +98,35 @@
     }
 
     .app-title {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
       margin: 0;
       white-space: nowrap;
+      color: var(--text);
     }
 
     .ver-pill {
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      background: #e5e5ea;
-      padding: 2px 7px;
+      background: var(--surface);
+      padding: 3px 8px;
       border-radius: 999px;
       flex-shrink: 0;
     }
 
     .header-badge {
-      border: none;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--card);
-      padding: 6px 11px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(244, 244, 246, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 8px 14px;
       border-radius: 999px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -128,7 +135,7 @@
     .container {
       max-width: 560px;
       margin: 0 auto;
-      padding: 0 14px;
+      padding: 0 16px;
     }
 
     .page {
@@ -140,23 +147,21 @@
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 16px;
       margin-bottom: 12px;
-      box-shadow: var(--shadow);
     }
 
     .card-label {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 8px;
+      font-weight: 700;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: -0.1px;
     }
 
     .month-switcher {
@@ -168,35 +173,37 @@
 
     .month-nav-btn {
       border: none;
-      background: #f2f2f7;
+      background: #ffffff;
       color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      font-size: 18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      font-size: 20px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .month-picker-input {
       text-align: center;
       font-size: 15px;
-      font-weight: 700;
-      background: #f7f7fa;
-      border-radius: 12px;
-      padding: 8px 10px;
+      font-weight: 800;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 9px 14px;
       width: auto;
       flex: 1;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .segment {
-      background: #e9e9ee;
-      border-radius: 12px;
-      padding: 3px;
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 4px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       margin-bottom: 12px;
@@ -210,44 +217,45 @@
       border: none;
       background: transparent;
       padding: 9px 10px;
-      border-radius: 9px;
+      border-radius: 999px;
       font-size: 14px;
-      font-weight: 600;
-      color: #555;
+      font-weight: 700;
+      color: var(--muted);
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
     .segment button.active {
-      background: var(--card);
-      color: var(--text);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      background: #000000;
+      color: #ffffff;
     }
 
     .amount-row {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 10px;
     }
 
     .currency-select {
       border: none;
-      background: #f2f2f7;
-      border-radius: 10px;
-      padding: 6px 8px;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 8px 12px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       width: auto;
       flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .amount-input {
       width: 100%;
       border: none;
       outline: none;
-      font-size: 36px;
-      font-weight: 700;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
       color: var(--text);
       background: transparent;
       padding: 4px 0;
@@ -259,6 +267,7 @@
 
     .converted-hint {
       font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
       margin-top: 4px;
     }
@@ -266,7 +275,7 @@
     .two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 12px;
     }
 
@@ -286,7 +295,7 @@
       outline: none;
       background: transparent;
       font-size: 15px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text);
       padding: 2px 0;
     }
@@ -301,13 +310,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #f0f0f5;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
     }
 
     .loc-status {
       font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -317,11 +327,11 @@
 
     .loc-btn {
       border: none;
-      background: #eef6ff;
-      color: var(--accent);
+      background: #000000;
+      color: #ffffff;
       font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
+      font-weight: 700;
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
       flex-shrink: 0;
@@ -329,11 +339,11 @@
 
     .loc-clear-btn {
       border: none;
-      background: #f2f2f7;
+      background: #ffffff;
       color: var(--muted);
       font-size: 12px;
-      font-weight: 600;
-      padding: 6px 8px;
+      font-weight: 700;
+      padding: 7px 10px;
       border-radius: 999px;
       cursor: pointer;
       flex-shrink: 0;
@@ -347,9 +357,9 @@
 
     .cat-item {
       border: 2px solid transparent;
-      background: #f7f7fa;
-      border-radius: 14px;
-      padding: 10px 4px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 11px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -359,8 +369,13 @@
     }
 
     .cat-item.selected {
-      background: #eef6ff;
-      border-color: var(--accent);
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .cat-item.selected .cat-name {
+      color: #ffffff;
     }
 
     .cat-emoji {
@@ -370,7 +385,7 @@
 
     .cat-name {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       text-align: center;
       white-space: nowrap;
@@ -383,12 +398,12 @@
       width: 100%;
       margin-top: 10px;
       border: none;
-      background: #f2f2f7;
-      color: var(--accent);
+      background: #ffffff;
+      color: var(--text);
       font-size: 13px;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 12px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 999px;
       cursor: pointer;
     }
 
@@ -409,55 +424,55 @@
     }
 
     .star-btn.active {
-      color: var(--orange);
+      color: #000000;
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .chip {
-      border: 1px solid var(--line);
-      background: #f7f7fa;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: #ffffff;
       color: var(--text);
       font-size: 12px;
-      font-weight: 500;
-      padding: 5px 10px;
+      font-weight: 700;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
     }
 
     .chip.active {
-      background: var(--text);
-      color: #fff;
-      border-color: var(--text);
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
     }
 
     .primary-btn {
       width: 100%;
       border: none;
-      background: var(--green);
-      color: #fff;
+      background: #000000;
+      color: #ffffff;
       font-size: 16px;
-      font-weight: 700;
-      padding: 14px;
-      border-radius: 16px;
+      font-weight: 800;
+      padding: 16px;
+      border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(52, 199, 89, 0.28);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
       margin-bottom: 12px;
     }
 
     .secondary-btn {
       border: none;
-      background: #f2f2f7;
+      background: #ffffff;
       color: var(--text);
       font-size: 14px;
-      font-weight: 600;
-      padding: 10px 14px;
-      border-radius: 12px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 999px;
       cursor: pointer;
     }
 
@@ -467,6 +482,8 @@
       min-width: 78px;
       padding: 11px 18px;
       font-size: 14px;
+      background: #000000;
+      color: #ffffff;
     }
 
     .danger-btn {
@@ -474,56 +491,75 @@
       background: #ffeceb;
       color: var(--red);
       font-size: 14px;
-      font-weight: 600;
-      padding: 10px 14px;
-      border-radius: 12px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 999px;
       cursor: pointer;
     }
 
-    .summary-grid {
+    /* High-contrast monochrome hero stat cards (matching reference screenshot) */
+    .hero-duo {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
-    .stat-box {
-      background: #f7f7fa;
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
+    .hero-box {
+      border-radius: 24px;
+      padding: 18px 16px;
     }
 
-    .stat-box .lbl {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .hero-box.dark {
+      background: #000000;
+      color: #ffffff;
     }
 
-    .stat-box .val {
-      font-size: 14px;
+    .hero-box.light {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .hero-box .lbl {
+      font-size: 13px;
       font-weight: 700;
+      opacity: 0.7;
+      margin-bottom: 6px;
+    }
+
+    .hero-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .insight-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-top: 10px;
       flex-wrap: wrap;
     }
 
     .insight-pill {
-      background: #f2f7ff;
-      color: #0b57d0;
+      background: #ffffff;
+      color: #000000;
       font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
+      font-weight: 700;
+      padding: 5px 11px;
       border-radius: 999px;
     }
 
+    .insight-pill.warn {
+      background: #ffeceb;
+      color: var(--red);
+    }
+
     .progress-track {
-      height: 8px;
-      background: #e5e5ea;
+      height: 10px;
+      background: #e2e2e7;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 6px;
@@ -531,7 +567,7 @@
 
     .progress-fill {
       height: 100%;
-      background: var(--green);
+      background: #000000;
       border-radius: 999px;
       transition: width 0.25s ease;
     }
@@ -541,8 +577,8 @@
       justify-content: space-between;
       font-size: 12px;
       color: var(--muted);
-      font-weight: 600;
-      padding: 8px 4px 6px;
+      font-weight: 700;
+      padding: 8px 6px 6px;
     }
 
     /* Swipe-left to delete row */
@@ -554,7 +590,7 @@
     .tx-swipe-wrap {
       position: relative;
       overflow: hidden;
-      border-bottom: 1px solid #f0f0f5;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
       background: var(--red);
     }
 
@@ -568,7 +604,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 16px;
+      padding-right: 18px;
       background: var(--red);
     }
 
@@ -588,11 +624,11 @@
 
     .tx-row {
       position: relative;
-      background: var(--card);
+      background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
+      padding: 13px 14px;
       gap: 10px;
       transition: transform 0.22s ease;
       touch-action: pan-y;
@@ -605,16 +641,16 @@
     .tx-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
       flex: 1;
     }
 
     .tx-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #f2f2f7;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -629,7 +665,7 @@
 
     .tx-title {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -637,6 +673,7 @@
 
     .tx-sub {
       font-size: 12px;
+      font-weight: 500;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -662,31 +699,33 @@
     }
 
     .tx-amount {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
       white-space: nowrap;
     }
 
     .tx-amount.expense {
-      color: var(--text);
+      color: #000000;
     }
 
     .tx-amount.income {
-      color: var(--green);
+      color: #34c759;
     }
 
     .tx-orig {
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
     }
 
     .tx-edit-pill {
-      border: 1px solid #d6e7ff;
-      background: #f0f6ff;
-      color: var(--accent);
+      border: none;
+      background: #ffffff;
+      color: #000000;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 4px 11px;
       border-radius: 999px;
       cursor: pointer;
@@ -698,12 +737,12 @@
       width: 100%;
       text-align: left;
       border: none;
-      background: #f7f7fa;
-      padding: 10px 12px;
+      background: #ffffff;
+      padding: 11px 12px;
       margin-bottom: 8px;
-      border-radius: 12px;
+      border-radius: 16px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .rating-rank-btn:last-child {
@@ -711,12 +750,12 @@
     }
 
     .rating-rank-btn:active {
-      background: #ececf2;
+      opacity: 0.75;
       transform: scale(0.985);
     }
 
     .rating-rank-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: default;
     }
 
@@ -725,7 +764,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 0;
-      border-bottom: 1px solid #f0f0f5;
+      border-bottom: 1px solid var(--line);
       gap: 10px;
       cursor: pointer;
     }
@@ -734,15 +773,11 @@
       border-bottom: none;
     }
 
-    .rating-tx-item:active {
-      opacity: 0.7;
-    }
-
     /* Map */
     #spendingMap {
       width: 100%;
       height: 360px;
-      border-radius: 14px;
+      border-radius: 18px;
       overflow: hidden;
       background: #e9e9ee;
       z-index: 1;
@@ -751,7 +786,7 @@
     #detailMiniMap {
       width: 100%;
       height: 170px;
-      border-radius: 14px;
+      border-radius: 18px;
       overflow: hidden;
       background: #e9e9ee;
       margin-top: 6px;
@@ -767,7 +802,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 9px 0;
-      border-bottom: 1px solid #f0f0f5;
+      border-bottom: 1px solid var(--line);
       font-size: 13px;
       gap: 8px;
     }
@@ -778,9 +813,9 @@
 
     .map-link {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
+      font-weight: 700;
+      color: #000000;
+      text-decoration: underline;
       flex-shrink: 0;
     }
 
@@ -788,16 +823,16 @@
     .detail-hero {
       text-align: center;
       padding: 10px 0 14px;
-      border-bottom: 1px solid #f0f0f5;
+      border-bottom: 1px solid var(--line);
       margin-bottom: 12px;
     }
 
     .detail-emoji {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       margin: 0 auto 8px;
-      border-radius: 16px;
-      background: #f2f2f7;
+      border-radius: 18px;
+      background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -805,21 +840,21 @@
     }
 
     .detail-amt {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
     }
 
     .detail-amt.income {
-      color: var(--green);
+      color: #34c759;
     }
 
     .detail-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      padding: 9px 0;
-      border-bottom: 1px solid #f0f0f5;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
       font-size: 14px;
       gap: 12px;
     }
@@ -830,18 +865,18 @@
 
     .detail-key {
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
       flex-shrink: 0;
     }
 
     .detail-val {
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
       text-align: right;
       word-break: break-word;
     }
 
-    /* Donut & 10-day Native Smooth Scroll Trend Charts */
+    /* Donut & Minimalist Monochrome Capsule Bar Chart */
     .donut-wrap {
       display: flex;
       align-items: center;
@@ -856,7 +891,7 @@
       min-width: 170px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .legend-item {
@@ -864,13 +899,13 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .legend-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       min-width: 0;
     }
 
@@ -892,7 +927,7 @@
     .trend-bars {
       display: flex;
       align-items: flex-end;
-      height: 142px;
+      height: 162px;
       padding: 8px 10px 2px 4px;
       width: max-content;
       min-width: 100%;
@@ -906,71 +941,72 @@
       align-items: center;
       justify-content: flex-end;
       height: 100%;
-      padding: 0 2px;
+      padding: 0 3px;
     }
 
     .trend-val {
       font-size: 9px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
     }
 
-    .trend-bar-area {
+    .trend-bar-track {
       width: 100%;
+      max-width: 28px;
       flex: 1;
+      background: #e9e9ed;
+      border-radius: 10px;
       display: flex;
       align-items: flex-end;
-      justify-content: center;
+      overflow: hidden;
     }
 
     .trend-fill {
-      width: 68%;
-      max-width: 22px;
-      background: linear-gradient(180deg, #34c759, #007aff);
-      border-radius: 5px 5px 2px 2px;
-      min-height: 2px;
-    }
-
-    .trend-fill.zero {
-      background: #e5e5ea;
-      min-height: 2px;
+      width: 100%;
+      background: #000000;
+      border-radius: 10px;
+      min-height: 0;
     }
 
     .trend-lbl {
-      font-size: 9px;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 6px;
       white-space: nowrap;
     }
 
+    .trend-col.active .trend-lbl {
+      color: #000000;
+    }
+
     .bar-row {
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
 
     .bar-top {
       display: flex;
       justify-content: space-between;
       font-size: 13px;
-      margin-bottom: 4px;
-      font-weight: 600;
+      margin-bottom: 5px;
+      font-weight: 700;
     }
 
     .bar-bg {
-      height: 8px;
-      background: #f0f0f5;
+      height: 9px;
+      background: #e2e2e7;
       border-radius: 999px;
       overflow: hidden;
     }
 
     .bar-fill {
       height: 100%;
-      background: var(--accent);
+      background: #000000;
       border-radius: 999px;
     }
 
@@ -989,11 +1025,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f7f7fa;
-      padding: 8px 12px;
-      border-radius: 12px;
+      background: #ffffff;
+      padding: 9px 12px;
+      border-radius: 14px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .cat-del-btn {
@@ -1001,7 +1037,7 @@
       background: #ffeceb;
       color: var(--red);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
@@ -1012,30 +1048,30 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: -6px 0;
+      margin: -8px 0;
       position: relative;
       z-index: 2;
     }
 
     .swap-btn {
-      border: 2px solid var(--bg);
-      background: var(--text);
+      border: 3px solid #ffffff;
+      background: #000000;
       color: #fff;
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: var(--shadow);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
 
     .fx-grid-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid #f0f0f5;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
       font-size: 14px;
     }
 
@@ -1048,8 +1084,8 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -1065,57 +1101,60 @@
     .modal-sheet {
       width: 100%;
       max-width: 520px;
-      background: var(--card);
-      border-radius: 24px;
-      padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
       max-height: 86vh;
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.18);
     }
 
     .modal-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin: 0 0 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .field-group {
-      background: #f7f7fa;
-      border-radius: 12px;
-      padding: 8px 12px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 10px 12px;
       margin-bottom: 10px;
     }
 
     .field-lbl {
       font-size: 11px;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 4px;
       text-transform: uppercase;
     }
 
-    /* Bottom Nav (5 tabs) */
+    /* Liquid Glass Bottom Nav (with centered prominent + button) */
     .bottom-nav {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      width: calc(100% - 20px);
-      max-width: 540px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 28px);
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 999px;
-      padding: 5px;
+      padding: 6px 8px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 2px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-glass);
       z-index: 30;
     }
 
@@ -1125,8 +1164,8 @@
       border-radius: 999px;
       padding: 8px 2px;
       font-size: 10px;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      color: #8e8e93;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1135,12 +1174,31 @@
     }
 
     .nav-btn.active {
-      background: var(--text);
-      color: #fff;
+      color: #000000;
     }
 
     .nav-ico {
-      font-size: 16px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.nav-center {
+      background: #2c2c2e;
+      color: #ffffff;
+      height: 46px;
+      border-radius: 999px;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .nav-btn.nav-center.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .nav-btn.nav-center .nav-ico {
+      font-size: 24px;
+      font-weight: 400;
       line-height: 1;
     }
 
@@ -1149,12 +1207,12 @@
       top: calc(14px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
-      background: rgba(28, 28, 30, 0.92);
+      background: rgba(0, 0, 0, 0.9);
       color: #fff;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       transition: transform 0.25s ease;
       z-index: 80;
       pointer-events: none;
@@ -1168,14 +1226,16 @@
       text-align: center;
       color: var(--muted);
       font-size: 14px;
+      font-weight: 600;
       padding: 20px 0;
     }
 
     .version-footer {
       text-align: center;
       font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
-      padding: 6px 0 12px;
+      padding: 6px 0 14px;
     }
   </style>
 </head>
@@ -1185,9 +1245,9 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v3.3</span>
+      <span class="ver-pill">v3.4</span>
     </div>
-    <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
+    <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY ⌄</button>
   </header>
 
   <main class="container">
@@ -1224,7 +1284,7 @@
       <div class="card">
         <div class="card-label">
           <span data-i18n="categoryReq">Category *</span>
-          <span id="catCountLabel" style="font-weight:500;"></span>
+          <span id="catCountLabel" style="font-weight:600;"></span>
         </div>
         <div id="categoryGrid" class="cat-grid"></div>
         <button id="catToggleBtn" class="cat-toggle-btn" style="display:none;" onclick="toggleCategoriesExpand()"></button>
@@ -1233,7 +1293,7 @@
       <div class="card">
         <div class="card-label">
           <span data-i18n="ratingOpt">Rating (Optional)</span>
-          <span id="ratingLabel" style="font-weight:500;">Unrated</span>
+          <span id="ratingLabel" style="font-weight:600;">Unrated</span>
         </div>
         <div id="starRow" class="stars">
           <button class="star-btn" onclick="setRating(1)">★</button>
@@ -1265,33 +1325,30 @@
 
     <!-- HISTORY PAGE -->
     <section id="page-history" class="page">
-      <div class="segment" style="margin-bottom:10px;">
+      <div class="segment" style="margin-bottom:12px;">
         <button id="histListBtn" class="active" onclick="setHistoryView('list')" data-i18n="list">List</button>
         <button id="histMapBtn" onclick="setHistoryView('map')" data-i18n="map">Map</button>
       </div>
 
+      <div class="hero-duo">
+        <div class="hero-box dark">
+          <div class="lbl" data-i18n="expense">Spent</div>
+          <div id="sumExpense" class="val">¥0</div>
+        </div>
+        <div class="hero-box light">
+          <div class="lbl" data-i18n="income">Income</div>
+          <div id="sumIncome" class="val">¥0</div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-label">
-          <span id="histOverviewLabel">Monthly Overview</span>
-          <input id="monthFilter" type="month" style="width:auto;font-size:12px;" onchange="syncMonthFilter(this.value)" />
+          <span id="histOverviewLabel">Balance & Budget</span>
+          <input id="monthFilter" type="month" style="width:auto;font-size:12px;font-weight:700;" onchange="syncMonthFilter(this.value)" />
         </div>
-        <div class="summary-grid">
-          <div class="stat-box">
-            <div class="lbl" data-i18n="expense">Expense</div>
-            <div id="sumExpense" class="val">¥0</div>
-          </div>
-          <div class="stat-box">
-            <div class="lbl" data-i18n="income">Income</div>
-            <div id="sumIncome" class="val" style="color:var(--green);">¥0</div>
-          </div>
-          <div class="stat-box">
-            <div class="lbl" data-i18n="balance">Balance</div>
-            <div id="sumBalance" class="val">¥0</div>
-          </div>
-        </div>
-        <div class="card-label" style="margin-bottom:2px;">
-          <span data-i18n="budgetProgress">Budget Progress</span>
-          <span id="budgetText">0%</span>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+          <span style="font-size:26px;font-weight:800;letter-spacing:-0.6px;" id="sumBalance">¥0</span>
+          <span style="font-size:12px;font-weight:700;color:var(--muted);" id="budgetText">0%</span>
         </div>
         <div class="progress-track">
           <div id="budgetBar" class="progress-fill" style="width:0%;"></div>
@@ -1305,7 +1362,7 @@
           <input id="searchInput" type="text" placeholder="Search memos, places, or categories..." data-i18n-ph="searchPh" oninput="renderHistory()" />
           <div class="chips">
             <button class="chip active" data-filter="all" onclick="setFilter('all', this)" data-i18n="all">All</button>
-            <button class="chip" data-filter="expense" onclick="setFilter('expense', this)" data-i18n="expense">Expense</button>
+            <button class="chip" data-filter="expense" onclick="setFilter('expense', this)" data-i18n="expense">Spent</button>
             <button class="chip" data-filter="income" onclick="setFilter('income', this)" data-i18n="income">Income</button>
             <button class="chip" data-filter="unrated" onclick="setFilter('unrated', this)" data-i18n="unrated">Unrated</button>
           </div>
@@ -1330,7 +1387,7 @@
     <!-- STATS PAGE -->
     <section id="page-stats" class="page">
       <div class="card" style="padding:12px;">
-        <div class="segment tri" style="margin-bottom:10px;">
+        <div class="segment tri" style="margin-bottom:10px;background:#ffffff;">
           <button id="scopeMonthBtn" class="active" onclick="setStatsScope('month')" data-i18n="scopeMonth">Month</button>
           <button id="scopeYearBtn" onclick="setStatsScope('year')" data-i18n="scopeYear">Year</button>
           <button id="scopeAllBtn" onclick="setStatsScope('all')" data-i18n="scopeAll">All</button>
@@ -1349,18 +1406,18 @@
 
       <div class="card">
         <div class="card-label">
-          <span data-i18n="catShare">Category Share (Donut Chart)</span>
-          <span id="statsPeriodBadge"></span>
+          <span data-i18n="dailyTrend">Spent each day</span>
+          <span data-i18n="swipe10Hint" style="font-size:11px;font-weight:600;">Swipe ‹ › · 10 days</span>
         </div>
-        <div id="donutContainer"></div>
+        <div id="trendContainer"></div>
       </div>
 
       <div class="card">
         <div class="card-label">
-          <span data-i18n="dailyTrend">Daily Spending Trend</span>
-          <span data-i18n="swipe10Hint" style="font-size:10px;text-transform:none;font-weight:500;">Swipe ‹ › · 10 days view</span>
+          <span data-i18n="catShare">Spending by category</span>
+          <span id="statsPeriodBadge"></span>
         </div>
-        <div id="trendContainer"></div>
+        <div id="donutContainer"></div>
       </div>
 
       <div class="card">
@@ -1374,7 +1431,7 @@
       <div class="card">
         <div class="card-label">
           <span data-i18n="ratingInsights">Rating Insights</span>
-          <span id="ratingPeriodBadge" style="font-size:10px;text-transform:none;font-weight:500;"></span>
+          <span id="ratingPeriodBadge" style="font-size:11px;font-weight:600;"></span>
         </div>
         <div id="ratingStats" class="empty">No rated entries yet</div>
       </div>
@@ -1385,7 +1442,7 @@
       <div class="card">
         <div class="card-label">
           <span data-i18n="fromCur">From Currency</span>
-          <span id="fxTimeBadge" style="font-size:11px;text-transform:none;"></span>
+          <span id="fxTimeBadge" style="font-size:11px;"></span>
         </div>
         <div class="amount-row">
           <select id="fxFromCur" class="currency-select" onchange="calcFX()"></select>
@@ -1401,12 +1458,12 @@
         <div class="card-label" data-i18n="toCur">To Currency</div>
         <div class="amount-row">
           <select id="fxToCur" class="currency-select" onchange="calcFX()"></select>
-          <div id="fxResult" style="font-size:32px;font-weight:700;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;">0.00</div>
+          <div id="fxResult" style="font-size:34px;font-weight:800;letter-spacing:-0.8px;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;">0.00</div>
         </div>
         <div id="fxUnitRate" class="converted-hint" style="margin-top:8px;"></div>
       </div>
 
-      <button class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="fetchLiveRates(true)" data-i18n="refreshRates">Refresh Rates Now</button>
+      <button class="primary-btn" onclick="fetchLiveRates(true)" data-i18n="refreshRates">Refresh Rates Now</button>
 
       <div class="card">
         <div class="card-label" data-i18n="allCurComp">All Currencies Comparison</div>
@@ -1418,7 +1475,7 @@
     <section id="page-settings" class="page">
       <div class="card">
         <div class="card-label" data-i18n="languageSetting">System Language / 语言</div>
-        <div class="segment" style="margin-bottom:4px;">
+        <div class="segment" style="margin-bottom:6px;background:#ffffff;">
           <button id="langEnBtn" onclick="setLanguage('en')">English</button>
           <button id="langZhBtn" onclick="setLanguage('zh')">中文</button>
         </div>
@@ -1428,7 +1485,7 @@
       <div class="card">
         <div class="card-label" data-i18n="baseCurrencySetting">Conversion / Display Currency</div>
         <div style="display:flex;gap:10px;align-items:center;">
-          <select id="baseCurrencySelect" style="background:#f7f7fa;padding:10px 12px;border-radius:12px;font-weight:600;" onchange="changeBaseCurrency(this.value)"></select>
+          <select id="baseCurrencySelect" style="background:#ffffff;padding:11px 14px;border-radius:14px;font-weight:700;" onchange="changeBaseCurrency(this.value)"></select>
         </div>
         <div class="converted-hint" data-i18n="baseCurrencyHint">Entries show their original currency first, with the converted value in this currency.</div>
       </div>
@@ -1439,21 +1496,21 @@
           <span id="budgetCurLabel">CNY</span>
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
-          <input id="budgetInput" type="number" placeholder="e.g. 5000" style="flex:1;min-width:0;background:#f7f7fa;padding:10px 12px;border-radius:12px;" />
+          <input id="budgetInput" type="number" placeholder="e.g. 5000" style="flex:1;min-width:0;background:#ffffff;padding:11px 14px;border-radius:14px;" />
           <button class="secondary-btn budget-save-btn" onclick="saveBudget()" data-i18n="save">Save</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-label" data-i18n="rateStatus">Exchange Rate Status</div>
-        <div id="rateStatusText" style="font-size:13px;color:var(--muted);margin-bottom:8px;">Loading rates...</div>
+        <div id="rateStatusText" style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px;">Loading rates...</div>
         <button class="secondary-btn" style="width:100%;" onclick="fetchLiveRates(true)" data-i18n="updateRates">Update Rates Now</button>
       </div>
 
       <div class="card">
         <div class="card-label" data-i18n="managePayments">Manage Payment Methods</div>
         <div style="display:flex;gap:10px;align-items:center;">
-          <input id="newPaymentInput" type="text" placeholder="e.g. Trust Bank / GrabPay" data-i18n-ph="newPaymentPh" style="flex:1;min-width:0;background:#f7f7fa;padding:10px 12px;border-radius:12px;" />
+          <input id="newPaymentInput" type="text" placeholder="e.g. Trust Bank / GrabPay" data-i18n-ph="newPaymentPh" style="flex:1;min-width:0;background:#ffffff;padding:11px 14px;border-radius:14px;" />
           <button class="secondary-btn budget-save-btn" onclick="addPaymentMethod()" data-i18n="addBtn">Add</button>
         </div>
         <div id="managePaymentList" class="manage-cat-list"></div>
@@ -1461,13 +1518,13 @@
 
       <div class="card">
         <div class="card-label" data-i18n="manageCats">Manage Categories</div>
-        <div class="segment" style="margin-bottom:10px;">
-          <button id="manageExpBtn" class="active" onclick="setManageType('expense')" data-i18n="expense">Expense</button>
+        <div class="segment" style="margin-bottom:10px;background:#ffffff;">
+          <button id="manageExpBtn" class="active" onclick="setManageType('expense')" data-i18n="expense">Spent</button>
           <button id="manageIncBtn" onclick="setManageType('income')" data-i18n="income">Income</button>
         </div>
         <div class="two-col" style="margin-bottom:8px;">
-          <input id="newCatEmoji" type="text" placeholder="Emoji (e.g. ☕)" data-i18n-ph="catEmojiPh" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
-          <input id="newCatName" type="text" placeholder="Name (e.g. Coffee)" data-i18n-ph="catNamePh" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
+          <input id="newCatEmoji" type="text" placeholder="Emoji (e.g. ☕)" data-i18n-ph="catEmojiPh" style="background:#ffffff;padding:10px 12px;border-radius:14px;" />
+          <input id="newCatName" type="text" placeholder="Name (e.g. Coffee)" data-i18n-ph="catNamePh" style="background:#ffffff;padding:10px 12px;border-radius:14px;" />
         </div>
         <button class="secondary-btn" style="width:100%;" onclick="addCategory()" data-i18n="addCatBtn">+ Add Category</button>
         <div id="manageCatList" class="manage-cat-list"></div>
@@ -1476,7 +1533,7 @@
       <div class="card">
         <div class="card-label" data-i18n="dataBackup">Data Backup</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="secondary-btn" onclick="exportJSON()" data-i18n="exportJson">Export JSON Backup</button>
+          <button class="primary-btn" style="margin-bottom:0;padding:12px;" onclick="exportJSON()" data-i18n="exportJson">Export JSON Backup</button>
           <label class="secondary-btn" style="text-align:center;display:block;">
             <span data-i18n="importJson">Import JSON Backup</span>
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
@@ -1486,7 +1543,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">Ledger Version v3.3</div>
+      <div class="version-footer">Ledger Version v3.4 · Liquid Monochrome</div>
     </section>
   </main>
 
@@ -1495,7 +1552,7 @@
     <div class="modal-sheet">
       <div class="modal-title">
         <span id="ratingModalTitle">★★★★★</span>
-        <button class="secondary-btn" style="padding:6px 12px;font-size:13px;" onclick="closeRatingModal()" data-i18n="close">Close</button>
+        <button class="secondary-btn" style="background:var(--surface);padding:6px 14px;font-size:13px;" onclick="closeRatingModal()" data-i18n="close">Close</button>
       </div>
       <div id="ratingModalContent"></div>
     </div>
@@ -1506,7 +1563,7 @@
     <div class="modal-sheet">
       <div class="modal-title">
         <span data-i18n="entryDetails">Entry Details</span>
-        <button class="secondary-btn" style="padding:6px 12px;font-size:13px;" onclick="closeDetailModal()" data-i18n="close">Close</button>
+        <button class="secondary-btn" style="background:var(--surface);padding:6px 14px;font-size:13px;" onclick="closeDetailModal()" data-i18n="close">Close</button>
       </div>
       <div id="detailContent"></div>
     </div>
@@ -1517,7 +1574,7 @@
     <div class="modal-sheet" id="editModalSheet">
       <div class="modal-title">
         <span data-i18n="editEntryTitle">Edit / Rate Entry</span>
-        <button class="secondary-btn" style="padding:6px 12px;font-size:13px;" onclick="closeEditModal()" data-i18n="close">Close</button>
+        <button class="secondary-btn" style="background:var(--surface);padding:6px 14px;font-size:13px;" onclick="closeEditModal()" data-i18n="close">Close</button>
       </div>
       <div class="field-group">
         <div class="field-lbl" data-i18n="rating">Rating</div>
@@ -1552,7 +1609,7 @@
           <select id="editPayment"></select>
         </div>
       </div>
-      <div class="two-col" style="margin-bottom:12px;">
+      <div class="two-col" style="margin-bottom:14px;">
         <div class="field-group" style="margin-bottom:0;">
           <div class="field-lbl" data-i18n="amount">Amount</div>
           <input id="editAmount" type="number" step="0.01" inputmode="decimal" />
@@ -1566,18 +1623,18 @@
     </div>
   </div>
 
+  <!-- Liquid Glass Bottom Navigation -->
   <nav class="bottom-nav">
-    <button id="nav-add" class="nav-btn active" onclick="switchTab('add', 'add', this)">
-      <span class="nav-ico">＋</span>
-      <span data-i18n="tabAdd">Add</span>
-    </button>
     <button id="nav-history" class="nav-btn" onclick="switchTab('history', 'history', this)">
       <span class="nav-ico">☰</span>
       <span data-i18n="tabHistory">History</span>
     </button>
     <button id="nav-stats" class="nav-btn" onclick="switchTab('stats', 'stats', this)">
       <span class="nav-ico">◔</span>
-      <span data-i18n="tabStats">Stats</span>
+      <span data-i18n="tabStats">Insights</span>
+    </button>
+    <button id="nav-add" class="nav-btn nav-center active" onclick="switchTab('add', 'add', this)" aria-label="Add Entry">
+      <span class="nav-ico">＋</span>
     </button>
     <button id="nav-fx" class="nav-btn" onclick="switchTab('fx', 'fx', this)">
       <span class="nav-ico">⇄</span>
@@ -1601,15 +1658,15 @@
       en: {
         titleAdd: 'New Entry',
         titleHistory: 'History',
-        titleStats: 'Stats',
+        titleStats: 'Insights',
         titleFx: 'FX Rates',
         titleSettings: 'Settings',
         tabAdd: 'Add',
         tabHistory: 'History',
-        tabStats: 'Stats',
+        tabStats: 'Insights',
         tabRates: 'Rates',
         tabSettings: 'Settings',
-        expense: 'Expense',
+        expense: 'Spent',
         income: 'Income',
         balance: 'Balance',
         amount: 'Amount',
@@ -1644,7 +1701,7 @@
         pinnedPrefix: 'Pinned',
         list: 'List',
         map: 'Map',
-        monthlyOverview: 'Monthly Overview',
+        monthlyOverview: 'Balance & Budget',
         budgetProgress: 'Budget Progress',
         noBudget: 'No budget',
         searchPh: 'Search memos, places, or categories...',
@@ -1657,9 +1714,9 @@
         scopeMonth: 'Month',
         scopeYear: 'Year',
         scopeAll: 'All',
-        catShare: 'Category Share (Donut Chart)',
-        dailyTrend: 'Daily Spending Trend',
-        swipe10Hint: 'Swipe ‹ › · 10 days view',
+        catShare: 'Spending by category',
+        dailyTrend: 'Spent each day',
+        swipe10Hint: 'Swipe ‹ › · 10 days',
         paymentBreakdown: 'Payment Breakdown',
         ratingInsights: 'Rating Insights',
         noEntriesForRating: 'No entries with this rating',
@@ -1712,12 +1769,12 @@
       zh: {
         titleAdd: '记一笔',
         titleHistory: '账单明细',
-        titleStats: '统计分析',
+        titleStats: '洞察统计',
         titleFx: '汇率换算',
         titleSettings: '设置',
         tabAdd: '记账',
         tabHistory: '明细',
-        tabStats: '统计',
+        tabStats: '洞察',
         tabRates: '汇率',
         tabSettings: '设置',
         expense: '支出',
@@ -1755,7 +1812,7 @@
         pinnedPrefix: '已标记',
         list: '列表',
         map: '地图',
-        monthlyOverview: '本月总览',
+        monthlyOverview: '结余与预算',
         budgetProgress: '预算进度',
         noBudget: '未设置预算',
         searchPh: '搜索备忘、商家或分类...',
@@ -1768,8 +1825,8 @@
         scopeMonth: '月度',
         scopeYear: '年度',
         scopeAll: '全部',
-        catShare: '分类占比（环形图）',
-        dailyTrend: '单日消费趋势',
+        catShare: '分类占比',
+        dailyTrend: '每日支出',
         swipe10Hint: '左右滑 · 同屏 10 天',
         paymentBreakdown: '支付方式占比',
         ratingInsights: '评分洞察',
@@ -1843,7 +1900,8 @@
     };
 
     const DEFAULT_PAYMENTS = ['Alipay', 'WeChat Pay', 'Card', 'Cash', 'Apple Pay', 'Transfer'];
-    const CHART_COLORS = ['#007aff', '#34c759', '#ff9500', '#ff3b30', '#af52de', '#5ac8fa', '#ffcc00', '#ff2d55', '#8e8e93'];
+    // Monochrome minimalist chart palette matching the reference aesthetic
+    const CHART_COLORS = ['#000000', '#3a3a3c', '#636366', '#8e8e93', '#aeaeb2', '#c7c7cc', '#d1d1d6', '#e5e5ea'];
 
     const FULL_DEFAULT_CATEGORIES = {
       expense: [
@@ -2154,7 +2212,7 @@
       const el = document.getElementById('rateStatusText');
       if (el) el.textContent = `1 CNY ≈ ${vnd} VND · ${timeLabel}`;
       const badge = document.getElementById('headerRateBadge');
-      if (badge) badge.textContent = `${base} · ${ratesUpdatedAt ? ratesUpdatedAt.slice(5) : '⚙'}`;
+      if (badge) badge.textContent = `${base} ⌄`;
       const fxBadge = document.getElementById('fxTimeBadge');
       if (fxBadge) fxBadge.textContent = ratesUpdatedAt ? `${t('rateTime')}: ${ratesUpdatedAt}` : t('offlineDefault');
     }
@@ -2280,7 +2338,7 @@
       if (!status || !clr) return;
       if (loc && typeof loc.lat === 'number' && typeof loc.lng === 'number') {
         status.textContent = `${t('pinnedPrefix')}: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`;
-        status.style.color = 'var(--green)';
+        status.style.color = '#000000';
         clr.style.display = 'inline-block';
       } else {
         status.textContent = t('noGps');
@@ -2349,7 +2407,7 @@
           return `
             <div class="map-pin-item">
               <div style="min-width:0;flex:1;">
-                <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tx.categoryEmoji} ${escapeHtml(tx.place || tx.categoryName)} · ${origStr}${convStr}</div>
+                <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tx.categoryEmoji} ${escapeHtml(tx.place || tx.categoryName)} · ${origStr}${convStr}</div>
                 <div style="font-size:11px;color:var(--muted);">${tx.date} · ${tx.lat.toFixed(4)}, ${tx.lng.toFixed(4)}</div>
               </div>
               <a class="map-link" href="https://maps.apple.com/?ll=${tx.lat},${tx.lng}&q=${encodeURIComponent(tx.place || tx.categoryName)}" target="_blank" rel="noopener">${t('openMaps')}</a>
@@ -2609,7 +2667,7 @@
       document.getElementById('budgetText').textContent = budget > 0 ? `${pct}% / ${formatMoney(budget, base, 0)}` : t('noBudget');
       const bar = document.getElementById('budgetBar');
       bar.style.width = `${pct}%`;
-      bar.style.background = pct >= 90 ? 'var(--red)' : pct >= 70 ? 'var(--orange)' : 'var(--green)';
+      bar.style.background = pct >= 90 ? 'var(--red)' : '#000000';
 
       const insightsEl = document.getElementById('historyInsights');
       if (expTx.length) {
@@ -2622,7 +2680,7 @@
         insightsEl.innerHTML = `
           <span class="insight-pill">${formatMoney(avgDay, base, 0)}/${uiLang === 'zh' ? '活跃日' : 'day'}</span>
           <span class="insight-pill">Top: ${topCat[0]}</span>
-          ${unratedCount ? `<span class="insight-pill" style="background:#fff4e5;color:#c26700;">${unratedCount} ${t('unrated')}</span>` : ''}
+          ${unratedCount ? `<span class="insight-pill warn">${unratedCount} ${t('unrated')}</span>` : ''}
         `;
       } else {
         insightsEl.innerHTML = '';
@@ -2765,7 +2823,7 @@
         .filter(tx => period.filter(tx) && tx.rating === star)
         .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
       const label = t('ratingLabels')[star] || '';
-      document.getElementById('ratingModalTitle').innerHTML = `<span style="color:var(--orange);">${'★'.repeat(star)}</span> <span style="font-size:14px;font-weight:600;color:var(--muted);">${label} · ${period.label} (${items.length})</span>`;
+      document.getElementById('ratingModalTitle').innerHTML = `<span>${'★'.repeat(star)}</span> <span style="font-size:14px;font-weight:700;color:var(--muted);">${label} · ${period.label} (${items.length})</span>`;
 
       const container = document.getElementById('ratingModalContent');
       if (!items.length) {
@@ -2778,7 +2836,7 @@
           return `
             <div class="rating-tx-item" onclick="openDetailFromRating('${tx.id}')">
               <div class="tx-left">
-                <div class="tx-icon">${tx.categoryEmoji}</div>
+                <div class="tx-icon" style="background:var(--surface);">${tx.categoryEmoji}</div>
                 <div class="tx-meta">
                   <div class="tx-title">${escapeHtml(tx.categoryName)}${typeof tx.lat === 'number' ? ' · 📍' : ''}</div>
                   <div class="tx-sub">${tx.date}${tx.place ? ' · ' + escapeHtml(tx.place) : ''}</div>
@@ -2827,7 +2885,7 @@
         <div class="detail-row"><span class="detail-key">${t('date')}</span><span class="detail-val">${tx.date}${tx.time ? ' ' + tx.time : ''}</span></div>
         <div class="detail-row"><span class="detail-key">${t('payment')}</span><span class="detail-val">${escapeHtml(tx.payment || '—')}</span></div>
         <div class="detail-row"><span class="detail-key">${t('merchantLabel')}</span><span class="detail-val">${escapeHtml(tx.place || '—')}</span></div>
-        <div class="detail-row"><span class="detail-key">${t('rating')}</span><span class="detail-val" style="color:${tx.rating ? 'var(--orange)' : 'var(--muted)'};">${tx.rating ? '★'.repeat(tx.rating) : t('unrated')}</span></div>
+        <div class="detail-row"><span class="detail-key">${t('rating')}</span><span class="detail-val">${tx.rating ? '★'.repeat(tx.rating) : t('unrated')}</span></div>
         <div class="detail-row"><span class="detail-key">${t('memoLabel')}</span><span class="detail-val" style="max-width:65%;white-space:pre-wrap;">${escapeHtml(tx.note || '—')}</span></div>
         ${hasLoc ? `
           <div style="margin-top:12px;">
@@ -2954,7 +3012,7 @@
       const expTx = scopedAll.filter(tx => tx.type === 'expense');
       const total = expTx.reduce((s, tx) => s + getTxAmountInBase(tx), 0);
 
-      // Donut Chart
+      // Donut Chart (Monochrome minimal)
       const donutEl = document.getElementById('donutContainer');
       if (!expTx.length || total <= 0) {
         donutEl.innerHTML = `<div class="empty">${t('noExpPeriod')}</div>`;
@@ -2979,10 +3037,10 @@
         donutEl.innerHTML = `
           <div class="donut-wrap">
             <svg width="140" height="140" viewBox="0 0 140 140">
-              <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#f0f0f5" stroke-width="20" />
+              <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#e5e5ea" stroke-width="20" />
               ${slices.map(s => s.seg).join('')}
-              <text x="70" y="65" text-anchor="middle" font-size="11" fill="#8e8e93" font-weight="600">${base}</text>
-              <text x="70" y="84" text-anchor="middle" font-size="15" fill="#1c1c1e" font-weight="700">${formatMoney(total, base, 0)}</text>
+              <text x="70" y="65" text-anchor="middle" font-size="11" fill="#8e8e93" font-weight="700">${base}</text>
+              <text x="70" y="85" text-anchor="middle" font-size="16" fill="#000000" font-weight="800">${formatMoney(total, base, 0)}</text>
             </svg>
             <div class="donut-legend">
               ${slices.slice(0, 7).map(s => `
@@ -2999,7 +3057,7 @@
         `;
       }
 
-      // Daily Spending Trend: native smooth elastic scroll, exact 10 columns per viewport width
+      // Daily Spending Trend: capsule track + solid black bar (exact reference look)
       const trendEl = document.getElementById('trendContainer');
       const allExpTx = state.transactions.filter(tx => tx.type === 'expense');
       if (!allExpTx.length) {
@@ -3036,12 +3094,13 @@
               ${days.map(item => {
                 const mmdd = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
                 const isZero = item.val <= 0;
-                const hPct = isZero ? 3 : Math.max(8, Math.round((item.val / maxVal) * 100));
+                const hPct = isZero ? 0 : Math.max(8, Math.round((item.val / maxVal) * 100));
+                const isToday = item.date === todayStr;
                 return `
-                  <div class="trend-col">
+                  <div class="trend-col ${isToday ? 'active' : ''}">
                     <div class="trend-val">${isZero ? '' : Math.round(item.val)}</div>
-                    <div class="trend-bar-area">
-                      <div class="trend-fill ${isZero ? 'zero' : ''}" style="height:${hPct}%;" title="${item.date}: ${formatMoney(item.val, base)}"></div>
+                    <div class="trend-bar-track">
+                      ${isZero ? '' : `<div class="trend-fill" style="height:${hPct}%;" title="${item.date}: ${formatMoney(item.val, base)}"></div>`}
                     </div>
                     <div class="trend-lbl">${mmdd}</div>
                   </div>
@@ -3051,7 +3110,6 @@
           </div>
         `;
 
-        // Set exact column width so 10 days fit cleanly inside the visible area without clipping the last day
         requestAnimationFrame(() => {
           const sc = document.getElementById('trendScrollBox');
           if (!sc) return;
@@ -3099,7 +3157,7 @@
         const avg = rated.reduce((s, tx) => s + tx.rating, 0) / rated.length;
         ratingBox.className = '';
         ratingBox.innerHTML = `
-          <div style="font-size:15px;font-weight:700;margin-bottom:10px;">★ ${avg.toFixed(1)} / 5 (${rated.length})</div>
+          <div style="font-size:15px;font-weight:800;margin-bottom:10px;">★ ${avg.toFixed(1)} / 5 (${rated.length})</div>
           ${[5,4,3,2,1].map(star => {
             const cnt = rated.filter(tx => tx.rating === star).length;
             const pct = Math.round((cnt / rated.length) * 100);
@@ -3108,10 +3166,10 @@
             return `
               <button type="button" class="rating-rank-btn" ${disabledAttr} ${handler}>
                 <div class="bar-top" style="font-size:13px;">
-                  <span style="color:var(--orange);">${'★'.repeat(star)}</span>
-                  <span>${cnt} (${pct}%)${cnt > 0 ? ' <span style="color:var(--accent);font-weight:700;">›</span>' : ''}</span>
+                  <span>${'★'.repeat(star)}</span>
+                  <span>${cnt} (${pct}%)${cnt > 0 ? ' ›' : ''}</span>
                 </div>
-                <div class="bar-bg" style="height:6px;background:#e5e5ea;"><div class="bar-fill" style="width:${pct}%;background:var(--orange);"></div></div>
+                <div class="bar-bg" style="height:6px;"><div class="bar-fill" style="width:${pct}%;"></div></div>
               </button>
             `;
           }).join('')}
@@ -3133,8 +3191,8 @@
         const val = convertCurrency(amt, fromCur, c.code);
         return `
           <div class="fx-grid-item">
-            <span style="font-weight:600;">${c.code} <span style="color:var(--muted);font-weight:400;">${c.name}</span></span>
-            <span style="font-weight:700;">${c.sym} ${val.toLocaleString(undefined, { maximumFractionDigits: val >= 100 ? 0 : 2 })}</span>
+            <span style="font-weight:700;">${c.code} <span style="color:var(--muted);font-weight:500;">${c.name}</span></span>
+            <span style="font-weight:800;">${c.sym} ${val.toLocaleString(undefined, { maximumFractionDigits: val >= 100 ? 0 : 2 })}</span>
           </div>
         `;
       }).join('');
