@@ -193,10 +193,11 @@
       display: none;
     }
 
-    .page.active {
-      display: block;
-      animation: fadeRise 0.22s var(--ease-spring);
-    }
+    .page.active { display: block; }
+    .page { transform-origin: 50% 0; }
+    .page.is-entering { will-change: opacity, transform; }
+    .stats-scoped-body .card { overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) { .page.is-entering { will-change: auto; } }
 
     @keyframes fadeRise {
       from { opacity: 0; transform: translateY(5px); }
@@ -1487,7 +1488,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.1</span>
+      <span class="ver-pill">v1.2</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1791,7 +1792,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.1</div>
+      <div class="version-footer">LEDGER · ATELIER v1.2</div>
     </section>
   </main>
 
@@ -2237,6 +2238,9 @@
     let selectedTrendDate = '';
     let lastSwipeTime = 0;
     let statsSwapTimer = null;
+    let pageTransition = null;
+    let statsTransition = null;
+    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let toastTimer = null;
     let saveBtnTimer = null;
 
@@ -2635,9 +2639,15 @@
       if (currentTabKey === key) return;
       if (document.activeElement instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) document.activeElement.blur();
       tactile();
+      const oldIndex = ['history','stats','add','fx','settings'].indexOf(currentTabKey);
+      const nextIndex = ['history','stats','add','fx','settings'].indexOf(key);
+      if (pageTransition) { pageTransition.cancel(); pageTransition = null; }
+      document.querySelectorAll('.page').forEach(p => { p.classList.remove('active','is-entering'); p.style.opacity = ''; p.style.transform = ''; });
       currentTabKey = key;
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById('page-' + id).classList.add('active');
+      const nextPage = document.getElementById('page-' + id);
+      nextPage.classList.add('active');
+      // Move to the top before animating; no stale scroll offset or off-screen transition.
+      window.scrollTo({ top: 0, behavior: 'instant' });
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       updatePageTitle();
@@ -2654,6 +2664,19 @@
         updateRateStatusUI();
         renderManagePayments();
         renderManageCategories();
+      }
+      if (!prefersReducedMotion() && nextPage.animate) {
+        const direction = nextIndex >= oldIndex ? 1 : -1;
+        nextPage.classList.add('is-entering');
+        pageTransition = nextPage.animate([
+          { opacity: .72, transform: `translate3d(${direction * 10}px, 4px, 0)` },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+        ], { duration: 230, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        const running = pageTransition;
+        running.finished.catch(() => {}).then(() => {
+          nextPage.classList.remove('is-entering');
+          if (pageTransition === running) pageTransition = null;
+        });
       }
     }
 
@@ -3517,10 +3540,21 @@
         paint();
         return;
       }
-      // Synchronous updates avoid opacity flashes and leave the daily trend anchored in place.
+      // Preserve card height while the period changes, then ease to its new size.
+      // No opacity fade: numbers and charts remain fully legible throughout.
       clearTimeout(statsSwapTimer);
-      body.classList.remove('switching');
+      if (statsTransition) { statsTransition.cancel(); statsTransition = null; }
+      const cards = [...body.querySelectorAll(':scope > .card')];
+      const before = cards.map(card => card.getBoundingClientRect().height);
       paint();
+      if (prefersReducedMotion() || !body.animate) return;
+      const after = cards.map(card => card.getBoundingClientRect().height);
+      cards.forEach((card, index) => {
+        const from = before[index], to = after[index];
+        if (!from || !to || Math.abs(from - to) < 2) return;
+        card.animate([{ height: `${from}px` }, { height: `${to}px` }],
+          { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      });
     }
 
     // Independent Global 10-Day Trend Chart (zero flicker on month switch, pre-sized columns, tap-to-inspect)
