@@ -21,7 +21,6 @@
       --green: #34c759;
       --red: #ff3b30;
       --orange: #ff9500;
-      --purple: #af52de;
       --radius: 18px;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -455,17 +454,60 @@
       padding: 8px 4px 6px;
     }
 
+    /* Swipe-right to delete row */
+    .tx-card-group {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .tx-swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid #f0f0f5;
+      background: var(--red);
+    }
+
+    .tx-swipe-wrap:last-child {
+      border-bottom: none;
+    }
+
+    .tx-swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 16px;
+      background: var(--red);
+    }
+
+    .tx-swipe-del-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 8px 10px;
+    }
+
     .tx-row {
+      position: relative;
+      background: var(--card);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid #f0f0f5;
+      padding: 12px 14px;
       gap: 10px;
+      transition: transform 0.22s ease;
+      touch-action: pan-y;
     }
 
-    .tx-row:last-child {
-      border-bottom: none;
+    .tx-row.dragging {
+      transition: none;
     }
 
     .tx-left {
@@ -519,7 +561,10 @@
     }
 
     .tx-right {
-      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -541,28 +586,15 @@
       color: var(--muted);
     }
 
-    .tx-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
-    .tx-btn {
+    .tx-edit-pill {
+      border: 1px solid #d6e7ff;
+      background: #f0f6ff;
+      color: var(--accent);
       font-size: 11px;
       font-weight: 600;
-      background: transparent;
-      border: none;
-      padding: 2px 0;
+      padding: 4px 11px;
+      border-radius: 999px;
       cursor: pointer;
-    }
-
-    .tx-btn.edit {
-      color: var(--accent);
-    }
-
-    .tx-btn.del {
-      color: var(--red);
     }
 
     /* Map */
@@ -572,6 +604,16 @@
       border-radius: 14px;
       overflow: hidden;
       background: #e9e9ee;
+      z-index: 1;
+    }
+
+    #detailMiniMap {
+      width: 100%;
+      height: 170px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #e9e9ee;
+      margin-top: 6px;
       z-index: 1;
     }
 
@@ -599,6 +641,63 @@
       color: var(--accent);
       text-decoration: none;
       flex-shrink: 0;
+    }
+
+    /* Detail view rows */
+    .detail-hero {
+      text-align: center;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid #f0f0f5;
+      margin-bottom: 12px;
+    }
+
+    .detail-emoji {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 8px;
+      border-radius: 16px;
+      background: #f2f2f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .detail-amt {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .detail-amt.income {
+      color: var(--green);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 9px 0;
+      border-bottom: 1px solid #f0f0f5;
+      font-size: 14px;
+      gap: 12px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-key {
+      color: var(--muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .detail-val {
+      color: var(--text);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
     }
 
     /* Donut & Charts */
@@ -906,36 +1005,36 @@
     <!-- ADD ENTRY PAGE -->
     <section id="page-add" class="page active">
       <div class="segment">
-        <button id="segExpense" class="active" onclick="setType('expense')">Expense</button>
-        <button id="segIncome" onclick="setType('income')">Income</button>
+        <button id="segExpense" class="active" onclick="setType('expense')" data-i18n="expense">Expense</button>
+        <button id="segIncome" onclick="setType('income')" data-i18n="income">Income</button>
       </div>
 
       <div class="card">
         <div class="card-label">
-          <span>Amount</span>
-          <span id="baseHint">Base: CNY (¥)</span>
+          <span data-i18n="amount">Amount</span>
+          <span id="baseHint" data-i18n="baseCny">Base: CNY (¥)</span>
         </div>
         <div class="amount-row">
           <select id="currencyInput" class="currency-select" onchange="updateConvertedHint()"></select>
           <input id="amountInput" class="amount-input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="updateConvertedHint()" />
         </div>
-        <div id="convertedHint" class="converted-hint">Enter an amount to calculate CNY equivalent</div>
+        <div id="convertedHint" class="converted-hint" data-i18n="enterAmountHint">Enter an amount to calculate CNY equivalent</div>
       </div>
 
       <div class="two-col">
         <div class="card">
-          <div class="card-label">Date *</div>
+          <div class="card-label" data-i18n="dateReq">Date *</div>
           <input id="dateInput" type="date" />
         </div>
         <div class="card">
-          <div class="card-label">Time (Optional)</div>
+          <div class="card-label" data-i18n="timeOpt">Time (Optional)</div>
           <input id="timeInput" type="time" />
         </div>
       </div>
 
       <div class="card">
         <div class="card-label">
-          <span>Category *</span>
+          <span data-i18n="categoryReq">Category *</span>
           <span id="catCountLabel" style="font-weight:500;"></span>
         </div>
         <div id="categoryGrid" class="cat-grid"></div>
@@ -943,7 +1042,7 @@
 
       <div class="card">
         <div class="card-label">
-          <span>Rating (Optional)</span>
+          <span data-i18n="ratingOpt">Rating (Optional)</span>
           <span id="ratingLabel" style="font-weight:500;">Unrated</span>
         </div>
         <div id="starRow" class="stars">
@@ -956,52 +1055,52 @@
       </div>
 
       <div class="card">
-        <div class="card-label">Merchant / Place & Payment</div>
-        <input id="placeInput" type="text" placeholder="Where did you spend this?" />
+        <div class="card-label" data-i18n="merchantPay">Merchant / Place & Payment</div>
+        <input id="placeInput" type="text" placeholder="Where did you spend this?" data-i18n-ph="placePh" />
         <div id="paymentChips" class="chips"></div>
         <div class="loc-row">
           <span id="addLocStatus" class="loc-status">No GPS location pinned</span>
-          <button class="loc-clear-btn" id="addLocClear" style="display:none;" onclick="clearAddLocation()">Clear</button>
-          <button class="loc-btn" onclick="captureLocation('add')">📍 Get Location</button>
+          <button class="loc-clear-btn" id="addLocClear" style="display:none;" onclick="clearAddLocation()" data-i18n="clear">Clear</button>
+          <button class="loc-btn" onclick="captureLocation('add')" data-i18n="getLocation">📍 Get Location</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-label">Memo / Description</div>
-        <textarea id="noteInput" placeholder="Write a memo or description for this entry..."></textarea>
+        <div class="card-label" data-i18n="memoLabel">Memo / Description</div>
+        <textarea id="noteInput" placeholder="Write a memo or description for this entry..." data-i18n-ph="memoPh"></textarea>
       </div>
 
-      <button class="primary-btn" onclick="saveTransaction()">Save Entry</button>
+      <button class="primary-btn" onclick="saveTransaction()" data-i18n="saveEntry">Save Entry</button>
     </section>
 
     <!-- HISTORY PAGE -->
     <section id="page-history" class="page">
       <div class="segment" style="margin-bottom:10px;">
-        <button id="histListBtn" class="active" onclick="setHistoryView('list')">List</button>
-        <button id="histMapBtn" onclick="setHistoryView('map')">Map</button>
+        <button id="histListBtn" class="active" onclick="setHistoryView('list')" data-i18n="list">List</button>
+        <button id="histMapBtn" onclick="setHistoryView('map')" data-i18n="map">Map</button>
       </div>
 
       <div class="card">
         <div class="card-label">
-          <span>Monthly Overview (CNY)</span>
+          <span data-i18n="monthlyOverview">Monthly Overview (CNY)</span>
           <input id="monthFilter" type="month" style="width:auto;font-size:12px;" onchange="renderHistory();renderStats();" />
         </div>
         <div class="summary-grid">
           <div class="stat-box">
-            <div class="lbl">Expense</div>
+            <div class="lbl" data-i18n="expense">Expense</div>
             <div id="sumExpense" class="val">¥0</div>
           </div>
           <div class="stat-box">
-            <div class="lbl">Income</div>
+            <div class="lbl" data-i18n="income">Income</div>
             <div id="sumIncome" class="val" style="color:var(--green);">¥0</div>
           </div>
           <div class="stat-box">
-            <div class="lbl">Balance</div>
+            <div class="lbl" data-i18n="balance">Balance</div>
             <div id="sumBalance" class="val">¥0</div>
           </div>
         </div>
         <div class="card-label" style="margin-bottom:2px;">
-          <span>Budget Progress</span>
+          <span data-i18n="budgetProgress">Budget Progress</span>
           <span id="budgetText">0%</span>
         </div>
         <div class="progress-track">
@@ -1013,12 +1112,12 @@
       <!-- LIST VIEW -->
       <div id="historyListView">
         <div class="card">
-          <input id="searchInput" type="text" placeholder="Search memos, places, or categories..." oninput="renderHistory()" />
+          <input id="searchInput" type="text" placeholder="Search memos, places, or categories..." data-i18n-ph="searchPh" oninput="renderHistory()" />
           <div class="chips">
-            <button class="chip active" data-filter="all" onclick="setFilter('all', this)">All</button>
-            <button class="chip" data-filter="expense" onclick="setFilter('expense', this)">Expense</button>
-            <button class="chip" data-filter="income" onclick="setFilter('income', this)">Income</button>
-            <button class="chip" data-filter="unrated" onclick="setFilter('unrated', this)">Unrated</button>
+            <button class="chip active" data-filter="all" onclick="setFilter('all', this)" data-i18n="all">All</button>
+            <button class="chip" data-filter="expense" onclick="setFilter('expense', this)" data-i18n="expense">Expense</button>
+            <button class="chip" data-filter="income" onclick="setFilter('income', this)" data-i18n="income">Income</button>
+            <button class="chip" data-filter="unrated" onclick="setFilter('unrated', this)" data-i18n="unrated">Unrated</button>
           </div>
         </div>
         <div id="historyList"></div>
@@ -1028,11 +1127,11 @@
       <div id="historyMapView" style="display:none;">
         <div class="card">
           <div class="card-label">
-            <span>Spending Locations</span>
+            <span data-i18n="spendingLocations">Spending Locations</span>
             <span id="mapCountBadge">0 pinned</span>
           </div>
           <div id="spendingMap"></div>
-          <div id="mapOfflineHint" class="converted-hint" style="margin-top:8px;">Tap "📍 Get Location" when adding or editing an entry to pin it here. Map tiles need internet.</div>
+          <div id="mapOfflineHint" class="converted-hint" style="margin-top:8px;" data-i18n="mapHint">Tap "📍 Get Location" when adding or editing an entry to pin it here. Map tiles need internet.</div>
           <div id="mapPinList" class="map-pin-list"></div>
         </div>
       </div>
@@ -1042,24 +1141,24 @@
     <section id="page-stats" class="page">
       <div class="card">
         <div class="card-label">
-          <span>Category Share (Donut Chart)</span>
+          <span data-i18n="catShare">Category Share (Donut Chart)</span>
           <span id="statsMonthBadge"></span>
         </div>
         <div id="donutContainer"></div>
       </div>
 
       <div class="card">
-        <div class="card-label">Daily Spending Trend (CNY)</div>
+        <div class="card-label" data-i18n="dailyTrend">Daily Spending Trend (CNY)</div>
         <div id="trendContainer"></div>
       </div>
 
       <div class="card">
-        <div class="card-label">Payment Breakdown</div>
+        <div class="card-label" data-i18n="paymentBreakdown">Payment Breakdown</div>
         <div id="paymentStats"></div>
       </div>
 
       <div class="card">
-        <div class="card-label">Rating Insights</div>
+        <div class="card-label" data-i18n="ratingInsights">Rating Insights</div>
         <div id="ratingStats" class="empty">No rated entries yet</div>
       </div>
     </section>
@@ -1068,7 +1167,7 @@
     <section id="page-fx" class="page">
       <div class="card">
         <div class="card-label">
-          <span>From Currency</span>
+          <span data-i18n="fromCur">From Currency</span>
           <span id="fxTimeBadge" style="font-size:11px;text-transform:none;"></span>
         </div>
         <div class="amount-row">
@@ -1082,7 +1181,7 @@
       </div>
 
       <div class="card">
-        <div class="card-label">To Currency</div>
+        <div class="card-label" data-i18n="toCur">To Currency</div>
         <div class="amount-row">
           <select id="fxToCur" class="currency-select" onchange="calcFX()"></select>
           <div id="fxResult" style="font-size:32px;font-weight:700;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;">0.00</div>
@@ -1090,10 +1189,10 @@
         <div id="fxUnitRate" class="converted-hint" style="margin-top:8px;"></div>
       </div>
 
-      <button class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="fetchLiveRates(true)">Refresh Rates Now</button>
+      <button class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="fetchLiveRates(true)" data-i18n="refreshRates">Refresh Rates Now</button>
 
       <div class="card">
-        <div class="card-label">All Currencies Comparison</div>
+        <div class="card-label" data-i18n="allCurComp">All Currencies Comparison</div>
         <div id="fxTable"></div>
       </div>
     </section>
@@ -1101,56 +1200,76 @@
     <!-- SETTINGS PAGE -->
     <section id="page-settings" class="page">
       <div class="card">
-        <div class="card-label">Monthly Budget (CNY)</div>
+        <div class="card-label" data-i18n="languageSetting">System Language / 语言</div>
+        <div class="segment" style="margin-bottom:4px;">
+          <button id="langEnBtn" onclick="setLanguage('en')">English</button>
+          <button id="langZhBtn" onclick="setLanguage('zh')">中文</button>
+        </div>
+        <div class="converted-hint" data-i18n="langHint">Only changes interface language; transaction records remain untouched.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label" data-i18n="monthlyBudget">Monthly Budget (CNY)</div>
         <div style="display:flex;gap:8px;align-items:center;">
           <input id="budgetInput" type="number" placeholder="e.g. 5000" />
-          <button class="secondary-btn" onclick="saveBudget()">Save</button>
+          <button class="secondary-btn" onclick="saveBudget()" data-i18n="save">Save</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-label">Exchange Rate Status</div>
+        <div class="card-label" data-i18n="rateStatus">Exchange Rate Status</div>
         <div id="rateStatusText" style="font-size:13px;color:var(--muted);margin-bottom:8px;">Loading rates...</div>
-        <button class="secondary-btn" style="width:100%;" onclick="fetchLiveRates(true)">Update Rates Now</button>
+        <button class="secondary-btn" style="width:100%;" onclick="fetchLiveRates(true)" data-i18n="updateRates">Update Rates Now</button>
       </div>
 
       <div class="card">
-        <div class="card-label">Manage Categories</div>
+        <div class="card-label" data-i18n="manageCats">Manage Categories</div>
         <div class="segment" style="margin-bottom:10px;">
-          <button id="manageExpBtn" class="active" onclick="setManageType('expense')">Expense</button>
-          <button id="manageIncBtn" onclick="setManageType('income')">Income</button>
+          <button id="manageExpBtn" class="active" onclick="setManageType('expense')" data-i18n="expense">Expense</button>
+          <button id="manageIncBtn" onclick="setManageType('income')" data-i18n="income">Income</button>
         </div>
         <div class="two-col" style="margin-bottom:8px;">
-          <input id="newCatEmoji" type="text" placeholder="Emoji (e.g. ☕)" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
-          <input id="newCatName" type="text" placeholder="Name (e.g. Coffee)" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
+          <input id="newCatEmoji" type="text" placeholder="Emoji (e.g. ☕)" data-i18n-ph="catEmojiPh" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
+          <input id="newCatName" type="text" placeholder="Name (e.g. Coffee)" data-i18n-ph="catNamePh" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
         </div>
-        <button class="secondary-btn" style="width:100%;" onclick="addCategory()">+ Add Category</button>
+        <button class="secondary-btn" style="width:100%;" onclick="addCategory()" data-i18n="addCatBtn">+ Add Category</button>
         <div id="manageCatList" class="manage-cat-list"></div>
       </div>
 
       <div class="card">
-        <div class="card-label">Data Backup</div>
+        <div class="card-label" data-i18n="dataBackup">Data Backup</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="secondary-btn" onclick="exportJSON()">Export JSON Backup</button>
+          <button class="secondary-btn" onclick="exportJSON()" data-i18n="exportJson">Export JSON Backup</button>
           <label class="secondary-btn" style="text-align:center;display:block;">
-            Import JSON Backup
+            <span data-i18n="importJson">Import JSON Backup</span>
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
           </label>
-          <button class="danger-btn" onclick="clearAllData()">Clear All Local Data</button>
+          <button class="danger-btn" onclick="clearAllData()" data-i18n="clearAll">Clear All Local Data</button>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Read-Only Transaction Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span data-i18n="entryDetails">Entry Details</span>
+        <button class="secondary-btn" style="padding:6px 12px;font-size:13px;" onclick="closeDetailModal()" data-i18n="close">Close</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
   <!-- Edit / Rate Transaction Modal -->
   <div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeEditModal()">
     <div class="modal-sheet" id="editModalSheet">
       <div class="modal-title">
-        <span>Edit / Rate Entry</span>
-        <button class="secondary-btn" style="padding:6px 12px;font-size:13px;" onclick="closeEditModal()">Close</button>
+        <span data-i18n="editEntryTitle">Edit / Rate Entry</span>
+        <button class="secondary-btn" style="padding:6px 12px;font-size:13px;" onclick="closeEditModal()" data-i18n="close">Close</button>
       </div>
       <div class="field-group">
-        <div class="field-lbl">Rating</div>
+        <div class="field-lbl" data-i18n="rating">Rating</div>
         <div id="editStarRow" class="stars">
           <button class="star-btn" onclick="setEditRating(1)">★</button>
           <button class="star-btn" onclick="setEditRating(2)">★</button>
@@ -1160,62 +1279,62 @@
         </div>
       </div>
       <div class="field-group">
-        <div class="field-lbl">Memo / Description</div>
-        <textarea id="editNote" placeholder="Add or edit memo..."></textarea>
+        <div class="field-lbl" data-i18n="memoLabel">Memo / Description</div>
+        <textarea id="editNote" placeholder="Add or edit memo..." data-i18n-ph="memoPh"></textarea>
       </div>
       <div class="field-group">
-        <div class="field-lbl">Merchant / Place</div>
-        <input id="editPlace" type="text" placeholder="Merchant or place" />
+        <div class="field-lbl" data-i18n="merchantLabel">Merchant / Place</div>
+        <input id="editPlace" type="text" placeholder="Merchant or place" data-i18n-ph="placePh" />
         <div class="loc-row" style="margin-top:8px;padding-top:8px;">
           <span id="editLocStatus" class="loc-status">No GPS location pinned</span>
-          <button class="loc-clear-btn" id="editLocClear" style="display:none;" onclick="clearEditLocation()">Clear</button>
-          <button class="loc-btn" onclick="captureLocation('edit')">📍 Pin Here</button>
+          <button class="loc-clear-btn" id="editLocClear" style="display:none;" onclick="clearEditLocation()" data-i18n="clear">Clear</button>
+          <button class="loc-btn" onclick="captureLocation('edit')" data-i18n="pinHere">📍 Pin Here</button>
         </div>
       </div>
       <div class="two-col" style="margin-bottom:10px;">
         <div class="field-group" style="margin-bottom:0;">
-          <div class="field-lbl">Date</div>
+          <div class="field-lbl" data-i18n="date">Date</div>
           <input id="editDate" type="date" />
         </div>
         <div class="field-group" style="margin-bottom:0;">
-          <div class="field-lbl">Payment</div>
+          <div class="field-lbl" data-i18n="payment">Payment</div>
           <select id="editPayment"></select>
         </div>
       </div>
       <div class="two-col" style="margin-bottom:12px;">
         <div class="field-group" style="margin-bottom:0;">
-          <div class="field-lbl">Amount</div>
+          <div class="field-lbl" data-i18n="amount">Amount</div>
           <input id="editAmount" type="number" step="0.01" inputmode="decimal" />
         </div>
         <div class="field-group" style="margin-bottom:0;">
-          <div class="field-lbl">Currency</div>
+          <div class="field-lbl" data-i18n="currency">Currency</div>
           <select id="editCurrency"></select>
         </div>
       </div>
-      <button class="primary-btn" style="margin-bottom:0;" onclick="saveEditModal()">Save Changes</button>
+      <button class="primary-btn" style="margin-bottom:0;" onclick="saveEditModal()" data-i18n="saveChanges">Save Changes</button>
     </div>
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('add', 'New Entry', this)">
+    <button class="nav-btn active" onclick="switchTab('add', 'add', this)">
       <span class="nav-ico">＋</span>
-      <span>Add</span>
+      <span data-i18n="tabAdd">Add</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('history', 'History', this)">
+    <button class="nav-btn" onclick="switchTab('history', 'history', this)">
       <span class="nav-ico">☰</span>
-      <span>History</span>
+      <span data-i18n="tabHistory">History</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('stats', 'Stats', this)">
+    <button class="nav-btn" onclick="switchTab('stats', 'stats', this)">
       <span class="nav-ico">◔</span>
-      <span>Stats</span>
+      <span data-i18n="tabStats">Stats</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('fx', 'FX Rates', this)">
+    <button class="nav-btn" onclick="switchTab('fx', 'fx', this)">
       <span class="nav-ico">⇄</span>
-      <span>Rates</span>
+      <span data-i18n="tabRates">Rates</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('settings', 'Settings', this)">
+    <button class="nav-btn" onclick="switchTab('settings', 'settings', this)">
       <span class="nav-ico">⚙</span>
-      <span>Settings</span>
+      <span data-i18n="tabSettings">Settings</span>
     </button>
   </nav>
 
@@ -1223,6 +1342,207 @@
     const STORAGE_KEY = 'ledger_en_v1';
     const RATES_KEY = 'ledger_rates_cny_v2';
     const RATES_TIME_KEY = 'ledger_rates_time_v2';
+    const LANG_KEY = 'ledger_ui_lang_v1';
+    const LOC_CONSENT_KEY = 'ledger_loc_consent_v1';
+
+    const I18N = {
+      en: {
+        titleAdd: 'New Entry',
+        titleHistory: 'History',
+        titleStats: 'Stats',
+        titleFx: 'FX Rates',
+        titleSettings: 'Settings',
+        tabAdd: 'Add',
+        tabHistory: 'History',
+        tabStats: 'Stats',
+        tabRates: 'Rates',
+        tabSettings: 'Settings',
+        expense: 'Expense',
+        income: 'Income',
+        balance: 'Balance',
+        amount: 'Amount',
+        baseCny: 'Base: CNY (¥)',
+        enterAmountHint: 'Enter an amount to calculate CNY equivalent',
+        dateReq: 'Date *',
+        date: 'Date',
+        timeOpt: 'Time (Optional)',
+        time: 'Time',
+        categoryReq: 'Category *',
+        category: 'Category',
+        ratingOpt: 'Rating (Optional)',
+        rating: 'Rating',
+        unrated: 'Unrated',
+        merchantPay: 'Merchant / Place & Payment',
+        merchantLabel: 'Merchant / Place',
+        payment: 'Payment',
+        placePh: 'Where did you spend this?',
+        memoLabel: 'Memo / Description',
+        memoPh: 'Write a memo or description for this entry...',
+        saveEntry: 'Save Entry',
+        save: 'Save',
+        saveChanges: 'Save Changes',
+        close: 'Close',
+        clear: 'Clear',
+        getLocation: '📍 Get Location',
+        pinHere: '📍 Pin Here',
+        noGps: 'No GPS location pinned',
+        gettingGps: 'Getting GPS location...',
+        pinnedPrefix: 'Pinned',
+        list: 'List',
+        map: 'Map',
+        monthlyOverview: 'Monthly Overview (CNY)',
+        budgetProgress: 'Budget Progress',
+        noBudget: 'No budget',
+        searchPh: 'Search memos, places, or categories...',
+        all: 'All',
+        spendingLocations: 'Spending Locations',
+        pinnedSuffix: 'pinned',
+        mapHint: 'Tap "📍 Get Location" when adding or editing an entry to pin it here. Map tiles need internet.',
+        noPinned: 'No locations pinned this month',
+        openMaps: 'Open Maps',
+        catShare: 'Category Share (Donut Chart)',
+        dailyTrend: 'Daily Spending Trend (CNY)',
+        paymentBreakdown: 'Payment Breakdown',
+        ratingInsights: 'Rating Insights',
+        noExpMonth: 'No expenses this month',
+        noTrend: 'No trend data yet',
+        noPay: 'No payment data yet',
+        noRated: 'No rated entries yet',
+        noEntriesMonth: 'No entries found for this month',
+        fromCur: 'From Currency',
+        toCur: 'To Currency',
+        refreshRates: 'Refresh Rates Now',
+        allCurComp: 'All Currencies Comparison',
+        languageSetting: 'System Language / 语言',
+        langHint: 'Only changes interface language; transaction records remain untouched.',
+        monthlyBudget: 'Monthly Budget (CNY)',
+        rateStatus: 'Exchange Rate Status',
+        updateRates: 'Update Rates Now',
+        manageCats: 'Manage Categories',
+        catEmojiPh: 'Emoji (e.g. ☕)',
+        catNamePh: 'Name (e.g. Coffee)',
+        addCatBtn: '+ Add Category',
+        dataBackup: 'Data Backup',
+        exportJson: 'Export JSON Backup',
+        importJson: 'Import JSON Backup',
+        clearAll: 'Clear All Local Data',
+        entryDetails: 'Entry Details',
+        editEntryTitle: 'Edit / Rate Entry',
+        editBtn: 'Edit',
+        rateBtn: 'Rate',
+        deleteBtn: 'Delete',
+        currency: 'Currency',
+        rateTime: 'Rate Time',
+        location: 'Location',
+        type: 'Type',
+        optionsSuffix: 'options',
+        savedToast: 'Entry saved locally',
+        updatedToast: 'Entry updated',
+        deletedToast: 'Deleted',
+        defaultRate: 'Default Rate',
+        offlineDefault: 'Offline default',
+        locConfirmMsg: 'Allow Ledger to remember location access so future taps get GPS directly?',
+        ratingLabels: ['Unrated', 'Poor', 'Fair', 'Okay', 'Good', 'Worth it']
+      },
+      zh: {
+        titleAdd: '记一笔',
+        titleHistory: '账单明细',
+        titleStats: '统计分析',
+        titleFx: '汇率换算',
+        titleSettings: '设置',
+        tabAdd: '记账',
+        tabHistory: '明细',
+        tabStats: '统计',
+        tabRates: '汇率',
+        tabSettings: '设置',
+        expense: '支出',
+        income: '收入',
+        balance: '结余',
+        amount: '金额',
+        baseCny: '基准币种：人民币 (¥)',
+        enterAmountHint: '输入金额即可换算人民币',
+        dateReq: '日期 *',
+        date: '日期',
+        timeOpt: '时间（选填）',
+        time: '时间',
+        categoryReq: '分类 *',
+        category: '分类',
+        ratingOpt: '评分（选填）',
+        rating: '评分',
+        unrated: '未评分',
+        merchantPay: '商家 / 地点与支付方式',
+        merchantLabel: '商家 / 地点',
+        payment: '支付方式',
+        placePh: '在哪里消费的？',
+        memoLabel: '备忘 / 描述',
+        memoPh: '添加这笔消费的备忘说明...',
+        saveEntry: '保存记录',
+        save: '保存',
+        saveChanges: '保存修改',
+        close: '关闭',
+        clear: '清除',
+        getLocation: '📍 获取定位',
+        pinHere: '📍 标记位置',
+        noGps: '未标记 GPS 位置',
+        gettingGps: '正在获取 GPS 位置...',
+        pinnedPrefix: '已标记',
+        list: '列表',
+        map: '地图',
+        monthlyOverview: '本月总览 (CNY)',
+        budgetProgress: '预算进度',
+        noBudget: '未设置预算',
+        searchPh: '搜索备忘、商家或分类...',
+        all: '全部',
+        spendingLocations: '消费位置',
+        pinnedSuffix: '个已标记',
+        mapHint: '记账或编辑时点击「获取定位」即可在此显示图钉。底图需要联网加载。',
+        noPinned: '本月暂无已标记位置的消费',
+        openMaps: '打开地图',
+        catShare: '分类占比（环形图）',
+        dailyTrend: '每日支出趋势 (CNY)',
+        paymentBreakdown: '支付方式占比',
+        ratingInsights: '评分洞察',
+        noExpMonth: '本月暂无支出',
+        noTrend: '暂无趋势数据',
+        noPay: '暂无支付数据',
+        noRated: '暂无已评分记录',
+        noEntriesMonth: '本月暂无账单记录',
+        fromCur: '原币种',
+        toCur: '目标币种',
+        refreshRates: '立即刷新汇率',
+        allCurComp: '多币种实时对照',
+        languageSetting: '系统语言 / Language',
+        langHint: '仅切换界面系统语言，不影响你保存的消费记录内容。',
+        monthlyBudget: '月度预算 (CNY)',
+        rateStatus: '汇率状态',
+        updateRates: '立即更新汇率',
+        manageCats: '管理分类',
+        catEmojiPh: '图标 (如 ☕)',
+        catNamePh: '名称 (如 咖啡)',
+        addCatBtn: '+ 添加分类',
+        dataBackup: '数据备份',
+        exportJson: '导出 JSON 备份',
+        importJson: '导入 JSON 备份',
+        clearAll: '清空本地所有数据',
+        entryDetails: '消费详情',
+        editEntryTitle: '编辑 / 评分',
+        editBtn: '编辑',
+        rateBtn: '评分',
+        deleteBtn: '删除',
+        currency: '币种',
+        rateTime: '汇率时间',
+        location: '位置',
+        type: '类型',
+        optionsSuffix: '项',
+        savedToast: '已保存到本地',
+        updatedToast: '已更新',
+        deletedToast: '已删除',
+        defaultRate: '默认汇率',
+        offlineDefault: '离线默认汇率',
+        locConfirmMsg: '是否记住位置权限偏好？之后点击定位将默认直接获取 GPS。',
+        ratingLabels: ['未评分', '很差', '一般', '还行', '不错', '很值']
+      }
+    };
 
     const CURRENCIES = [
       { code: 'CNY', sym: '¥', name: 'Chinese Yuan' },
@@ -1240,18 +1560,8 @@
     ];
 
     const DEFAULT_RATES_FROM_CNY = {
-      CNY: 1,
-      VND: 3500,
-      SGD: 0.187,
-      USD: 0.139,
-      THB: 4.76,
-      TWD: 4.44,
-      JPY: 20.8,
-      HKD: 1.08,
-      MYR: 0.62,
-      KRW: 193,
-      EUR: 0.129,
-      GBP: 0.110
+      CNY: 1, VND: 3500, SGD: 0.187, USD: 0.139, THB: 4.76, TWD: 4.44,
+      JPY: 20.8, HKD: 1.08, MYR: 0.62, KRW: 193, EUR: 0.129, GBP: 0.110
     };
 
     const PAYMENTS = ['Alipay', 'WeChat Pay', 'Card', 'Cash', 'Apple Pay', 'Transfer'];
@@ -1310,9 +1620,11 @@
       transactions: []
     };
 
+    let uiLang = localStorage.getItem(LANG_KEY) || 'en';
     let state = loadState();
     let ratesFromCNY = loadRates();
     let ratesUpdatedAt = localStorage.getItem(RATES_TIME_KEY) || '';
+    let currentTabKey = 'add';
     let currentType = 'expense';
     let manageType = 'expense';
     let selectedCategory = state.categories.expense[0]?.id || 'food';
@@ -1324,11 +1636,56 @@
     let editRatingVal = 0;
     let savedScrollY = 0;
 
-    // Location state
-    let addLocation = null; // { lat, lng }
-    let editLocation = null; // { lat, lng }
+    let addLocation = null;
+    let editLocation = null;
     let leafletMap = null;
     let leafletLayer = null;
+    let detailMiniMap = null;
+
+    function t(key) {
+      return (I18N[uiLang] && I18N[uiLang][key] !== undefined) ? I18N[uiLang][key] : (I18N.en[key] || key);
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = uiLang === 'zh' ? 'zh-CN' : 'en';
+      document.getElementById('langEnBtn').classList.toggle('active', uiLang === 'en');
+      document.getElementById('langZhBtn').classList.toggle('active', uiLang === 'zh');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        el.textContent = t(k);
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const k = el.getAttribute('data-i18n-ph');
+        el.placeholder = t(k);
+      });
+
+      const titleMap = {
+        add: t('titleAdd'),
+        history: t('titleHistory'),
+        stats: t('titleStats'),
+        fx: t('titleFx'),
+        settings: t('titleSettings')
+      };
+      document.getElementById('pageTitle').textContent = titleMap[currentTabKey] || t('titleAdd');
+
+      document.getElementById('ratingLabel').textContent = t('ratingLabels')[selectedRating] || t('unrated');
+      updateLocUI('add');
+      updateLocUI('edit');
+      updateRateStatusUI();
+      updateConvertedHint();
+      renderCategories();
+      renderManageCategories();
+      renderHistory();
+      renderStats();
+      calcFX();
+    }
+
+    function setLanguage(lang) {
+      uiLang = lang === 'zh' ? 'zh' : 'en';
+      localStorage.setItem(LANG_KEY, uiLang);
+      applyLanguage();
+    }
 
     function pad2(n) {
       return String(n).padStart(2, '0');
@@ -1343,17 +1700,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        const merged = {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed
-        };
+        const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
         if (!parsed.categoriesUpgradedV2) {
-          ['expense', 'income'].forEach(t => {
-            const existing = Array.isArray(parsed.categories?.[t]) ? parsed.categories[t] : [];
+          ['expense', 'income'].forEach(tp => {
+            const existing = Array.isArray(parsed.categories?.[tp]) ? parsed.categories[tp] : [];
             const ids = new Set(existing.map(c => c.id));
             const names = new Set(existing.map(c => c.name.toLowerCase()));
-            const additions = FULL_DEFAULT_CATEGORIES[t].filter(c => !ids.has(c.id) && !names.has(c.name.toLowerCase()));
-            merged.categories[t] = [...existing, ...additions];
+            const additions = FULL_DEFAULT_CATEGORIES[tp].filter(c => !ids.has(c.id) && !names.has(c.name.toLowerCase()));
+            merged.categories[tp] = [...existing, ...additions];
           });
           merged.categoriesUpgradedV2 = true;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
@@ -1389,7 +1743,7 @@
     }
 
     function getRateTimeLabel() {
-      return ratesUpdatedAt ? `${ratesUpdatedAt}` : 'Offline default';
+      return ratesUpdatedAt ? `${ratesUpdatedAt}` : t('offlineDefault');
     }
 
     function updateRateStatusUI() {
@@ -1398,9 +1752,9 @@
       const el = document.getElementById('rateStatusText');
       if (el) el.textContent = `1 CNY ≈ ${vnd} VND · ${timeLabel}`;
       const badge = document.getElementById('headerRateBadge');
-      if (badge) badge.textContent = ratesUpdatedAt ? `Rate ${ratesUpdatedAt.slice(5)}` : 'Default Rate';
+      if (badge) badge.textContent = ratesUpdatedAt ? `${ratesUpdatedAt.slice(5)}` : t('defaultRate');
       const fxBadge = document.getElementById('fxTimeBadge');
-      if (fxBadge) fxBadge.textContent = ratesUpdatedAt ? `Updated ${ratesUpdatedAt}` : 'Offline default';
+      if (fxBadge) fxBadge.textContent = ratesUpdatedAt ? `${t('rateTime')}: ${ratesUpdatedAt}` : t('offlineDefault');
     }
 
     async function fetchLiveRates(manual = false) {
@@ -1416,11 +1770,11 @@
           updateRateStatusUI();
           updateConvertedHint();
           calcFX();
-          if (manual) showToast(`Rates updated (${ratesUpdatedAt})`);
+          if (manual) showToast(`${t('rateTime')}: ${ratesUpdatedAt}`);
         }
       } catch {
         updateRateStatusUI();
-        if (manual) showToast(`Offline · ${getRateTimeLabel()}`);
+        if (manual) showToast(`${t('offlineDefault')} · ${getRateTimeLabel()}`);
       }
     }
 
@@ -1433,6 +1787,20 @@
       el.textContent = msg;
       el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function lockScroll() {
+      if (document.body.classList.contains('modal-open')) return;
+      savedScrollY = window.scrollY || window.pageYOffset || 0;
+      document.body.style.top = `-${savedScrollY}px`;
+      document.body.classList.add('modal-open');
+    }
+
+    function unlockScroll() {
+      if (document.getElementById('editModal').classList.contains('open') || document.getElementById('detailModal').classList.contains('open')) return;
+      document.body.classList.remove('modal-open');
+      document.body.style.top = '';
+      window.scrollTo(0, savedScrollY);
     }
 
     function populateCurrencySelects() {
@@ -1453,39 +1821,27 @@
       document.getElementById('dateInput').value = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
       document.getElementById('monthFilter').value = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
       document.getElementById('budgetInput').value = state.budget || '';
-      renderCategories();
-      renderManageCategories();
       renderPaymentChips();
-      renderHistory();
-      renderStats();
-      updateRateStatusUI();
-      calcFX();
+      applyLanguage();
       fetchLiveRates(false);
 
-      // Block background touchmove when modal backdrop is touched
-      document.getElementById('editModal').addEventListener('touchmove', (e) => {
-        if (e.target === document.getElementById('editModal')) {
-          e.preventDefault();
-        }
-      }, { passive: false });
+      // Block background touch scroll on modal backdrops
+      ['editModal', 'detailModal'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('touchmove', (e) => {
+          if (e.target === el) e.preventDefault();
+        }, { passive: false });
+      });
     }
 
-    function switchTab(id, title, btn) {
+    function switchTab(id, key, btn) {
+      currentTabKey = key;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + id).classList.add('active');
-      document.getElementById('pageTitle').textContent = title;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      if (id === 'history') {
-        renderHistory();
-        if (historyView === 'map') renderSpendingMap();
-      }
-      if (id === 'stats') renderStats();
-      if (id === 'fx') calcFX();
-      if (id === 'settings') {
-        updateRateStatusUI();
-        renderManageCategories();
-      }
+      applyLanguage();
+      if (id === 'history' && historyView === 'map') renderSpendingMap();
     }
 
     function setHistoryView(view) {
@@ -1494,22 +1850,21 @@
       document.getElementById('histMapBtn').classList.toggle('active', view === 'map');
       document.getElementById('historyListView').style.display = view === 'list' ? 'block' : 'none';
       document.getElementById('historyMapView').style.display = view === 'map' ? 'block' : 'none';
-      if (view === 'map') {
-        renderSpendingMap();
-      }
+      if (view === 'map') renderSpendingMap();
     }
 
-    // Location helpers
+    // Location helpers (ask in-app once, then default to allow)
     function updateLocUI(target) {
       const loc = target === 'add' ? addLocation : editLocation;
       const status = document.getElementById(target === 'add' ? 'addLocStatus' : 'editLocStatus');
       const clr = document.getElementById(target === 'add' ? 'addLocClear' : 'editLocClear');
+      if (!status || !clr) return;
       if (loc && typeof loc.lat === 'number' && typeof loc.lng === 'number') {
-        status.textContent = `Pinned: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`;
+        status.textContent = `${t('pinnedPrefix')}: ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`;
         status.style.color = 'var(--green)';
         clr.style.display = 'inline-block';
       } else {
-        status.textContent = 'No GPS location pinned';
+        status.textContent = t('noGps');
         status.style.color = 'var(--muted)';
         clr.style.display = 'none';
       }
@@ -1530,10 +1885,17 @@
         showToast('Geolocation not supported');
         return;
       }
+      const consented = localStorage.getItem(LOC_CONSENT_KEY);
+      if (!consented) {
+        const ok = confirm(t('locConfirmMsg'));
+        if (ok) localStorage.setItem(LOC_CONSENT_KEY, 'granted');
+        else return;
+      }
       const status = document.getElementById(target === 'add' ? 'addLocStatus' : 'editLocStatus');
-      status.textContent = 'Getting GPS location...';
+      status.textContent = t('gettingGps');
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          localStorage.setItem(LOC_CONSENT_KEY, 'granted');
           const coords = {
             lat: Number(pos.coords.latitude.toFixed(6)),
             lng: Number(pos.coords.longitude.toFixed(6))
@@ -1541,11 +1903,11 @@
           if (target === 'add') addLocation = coords;
           else editLocation = coords;
           updateLocUI(target);
-          showToast('Location pinned');
+          showToast(`${t('pinnedPrefix')}`);
         },
         () => {
           updateLocUI(target);
-          showToast('Location permission denied or unavailable');
+          showToast('GPS unavailable');
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
       );
@@ -1553,20 +1915,20 @@
 
     function renderSpendingMap() {
       const monthTx = getFilteredMonthTx();
-      const pinned = monthTx.filter(t => typeof t.lat === 'number' && typeof t.lng === 'number');
-      document.getElementById('mapCountBadge').textContent = `${pinned.length} pinned`;
+      const pinned = monthTx.filter(tx => typeof tx.lat === 'number' && typeof tx.lng === 'number');
+      document.getElementById('mapCountBadge').textContent = `${pinned.length} ${t('pinnedSuffix')}`;
 
       const pinListEl = document.getElementById('mapPinList');
       if (!pinned.length) {
-        pinListEl.innerHTML = `<div class="empty" style="padding:12px 0;">No locations pinned this month</div>`;
+        pinListEl.innerHTML = `<div class="empty" style="padding:12px 0;">${t('noPinned')}</div>`;
       } else {
-        pinListEl.innerHTML = pinned.map(t => `
+        pinListEl.innerHTML = pinned.map(tx => `
           <div class="map-pin-item">
             <div style="min-width:0;flex:1;">
-              <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.categoryEmoji} ${escapeHtml(t.place || t.categoryName)} · ¥${t.baseAmount.toFixed(2)}</div>
-              <div style="font-size:11px;color:var(--muted);">${t.date} · ${t.lat.toFixed(4)}, ${t.lng.toFixed(4)}</div>
+              <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tx.categoryEmoji} ${escapeHtml(tx.place || tx.categoryName)} · ¥${tx.baseAmount.toFixed(2)}</div>
+              <div style="font-size:11px;color:var(--muted);">${tx.date} · ${tx.lat.toFixed(4)}, ${tx.lng.toFixed(4)}</div>
             </div>
-            <a class="map-link" href="https://maps.apple.com/?ll=${t.lat},${t.lng}&q=${encodeURIComponent(t.place || t.categoryName)}" target="_blank" rel="noopener">Open Maps</a>
+            <a class="map-link" href="https://maps.apple.com/?ll=${tx.lat},${tx.lng}&q=${encodeURIComponent(tx.place || tx.categoryName)}" target="_blank" rel="noopener">${t('openMaps')}</a>
           </div>
         `).join('');
       }
@@ -1588,26 +1950,23 @@
 
       leafletLayer.clearLayers();
       const bounds = [];
-      pinned.forEach(t => {
-        const marker = L.marker([t.lat, t.lng]).addTo(leafletLayer);
+      pinned.forEach(tx => {
+        const marker = L.marker([tx.lat, tx.lng]).addTo(leafletLayer);
         marker.bindPopup(`
           <div style="font-family:-apple-system,sans-serif;font-size:13px;line-height:1.4;">
-            <strong>${t.categoryEmoji} ${escapeHtml(t.place || t.categoryName)}</strong><br/>
-            <span style="font-weight:700;">${t.type === 'expense' ? '-' : '+'}¥${t.baseAmount.toFixed(2)}</span> (${t.date})<br/>
-            ${t.note ? `<span>📝 ${escapeHtml(t.note)}</span><br/>` : ''}
-            <a href="https://maps.apple.com/?ll=${t.lat},${t.lng}&q=${encodeURIComponent(t.place || t.categoryName)}" target="_blank" rel="noopener">Open in Apple Maps</a>
+            <strong>${tx.categoryEmoji} ${escapeHtml(tx.place || tx.categoryName)}</strong><br/>
+            <span style="font-weight:700;">${tx.type === 'expense' ? '-' : '+'}¥${tx.baseAmount.toFixed(2)}</span> (${tx.date})<br/>
+            ${tx.note ? `<span>📝 ${escapeHtml(tx.note)}</span><br/>` : ''}
+            <a href="https://maps.apple.com/?ll=${tx.lat},${tx.lng}&q=${encodeURIComponent(tx.place || tx.categoryName)}" target="_blank" rel="noopener">${t('openMaps')}</a>
           </div>
         `);
-        bounds.push([t.lat, t.lng]);
+        bounds.push([tx.lat, tx.lng]);
       });
 
       setTimeout(() => {
         leafletMap.invalidateSize();
-        if (bounds.length === 1) {
-          leafletMap.setView(bounds[0], 15);
-        } else if (bounds.length > 1) {
-          leafletMap.fitBounds(bounds, { padding: [32, 32] });
-        }
+        if (bounds.length === 1) leafletMap.setView(bounds[0], 15);
+        else if (bounds.length > 1) leafletMap.fitBounds(bounds, { padding: [32, 32] });
       }, 120);
     }
 
@@ -1625,7 +1984,7 @@
       if (!cats.some(c => c.id === selectedCategory)) {
         selectedCategory = cats[0]?.id || '';
       }
-      document.getElementById('catCountLabel').textContent = `${cats.length} options`;
+      document.getElementById('catCountLabel').textContent = `${cats.length} ${t('optionsSuffix')}`;
       grid.innerHTML = cats.map(c => `
         <button class="cat-item ${c.id === selectedCategory ? 'selected' : ''}" onclick="selectCategory('${c.id}')">
           <span class="cat-emoji">${c.emoji}</span>
@@ -1643,8 +2002,7 @@
       selectedRating = selectedRating === n ? 0 : n;
       const btns = document.querySelectorAll('#starRow .star-btn');
       btns.forEach((b, i) => b.classList.toggle('active', i < selectedRating));
-      const labels = ['Unrated', 'Poor', 'Fair', 'Okay', 'Good', 'Worth it'];
-      document.getElementById('ratingLabel').textContent = labels[selectedRating];
+      document.getElementById('ratingLabel').textContent = t('ratingLabels')[selectedRating] || t('unrated');
     }
 
     function renderPaymentChips() {
@@ -1664,26 +2022,24 @@
       const cur = document.getElementById('currencyInput').value;
       const hint = document.getElementById('convertedHint');
       if (!amt || amt <= 0) {
-        hint.textContent = 'Enter an amount to calculate CNY equivalent';
+        hint.textContent = t('enterAmountHint');
         return;
       }
       const cny = convertToCNY(amt, cur);
       hint.textContent = cur === 'CNY'
-        ? `Settlement: ¥${cny.toFixed(2)} CNY`
-        : `${amt} ${cur} ≈ ¥${cny.toFixed(2)} CNY (Rate: ${getRateTimeLabel()})`;
+        ? `¥${cny.toFixed(2)} CNY`
+        : `${amt} ${cur} ≈ ¥${cny.toFixed(2)} CNY (${getRateTimeLabel()})`;
     }
 
     function saveTransaction() {
       const amount = parseFloat(document.getElementById('amountInput').value);
       const date = document.getElementById('dateInput').value;
       if (!amount || amount <= 0) {
-        showToast('Please enter a valid amount');
+        showToast(t('enterAmountHint'));
         return;
       }
-      if (!date) {
-        showToast('Please choose a date');
-        return;
-      }
+      if (!date) return;
+
       const currency = document.getElementById('currencyInput').value;
       const baseAmount = convertToCNY(amount, currency);
       const cat = state.categories[currentType].find(c => c.id === selectedCategory) || { name: 'Other', emoji: '🏷️' };
@@ -1719,7 +2075,7 @@
       updateLocUI('add');
       setRating(0);
       updateConvertedHint();
-      showToast('Entry saved locally');
+      showToast(t('savedToast'));
     }
 
     function setFilter(f, el) {
@@ -1731,14 +2087,14 @@
 
     function getFilteredMonthTx() {
       const month = document.getElementById('monthFilter').value;
-      return state.transactions.filter(t => t.date.startsWith(month));
+      return state.transactions.filter(tx => tx.date.startsWith(month));
     }
 
     function renderHistory() {
       const monthTx = getFilteredMonthTx();
-      const expTx = monthTx.filter(t => t.type === 'expense');
-      const exp = expTx.reduce((s, t) => s + t.baseAmount, 0);
-      const inc = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.baseAmount, 0);
+      const expTx = monthTx.filter(tx => tx.type === 'expense');
+      const exp = expTx.reduce((s, tx) => s + tx.baseAmount, 0);
+      const inc = monthTx.filter(tx => tx.type === 'income').reduce((s, tx) => s + tx.baseAmount, 0);
       const bal = inc - exp;
 
       document.getElementById('sumExpense').textContent = `¥${exp.toFixed(0)}`;
@@ -1747,35 +2103,35 @@
 
       const budget = Number(state.budget) || 0;
       const pct = budget > 0 ? Math.min(100, Math.round((exp / budget) * 100)) : 0;
-      document.getElementById('budgetText').textContent = budget > 0 ? `${pct}% of ¥${budget}` : 'No budget';
+      document.getElementById('budgetText').textContent = budget > 0 ? `${pct}% / ¥${budget}` : t('noBudget');
       const bar = document.getElementById('budgetBar');
       bar.style.width = `${pct}%`;
       bar.style.background = pct >= 90 ? 'var(--red)' : pct >= 70 ? 'var(--orange)' : 'var(--green)';
 
       const insightsEl = document.getElementById('historyInsights');
       if (expTx.length) {
-        const days = new Set(expTx.map(t => t.date)).size;
+        const days = new Set(expTx.map(tx => tx.date)).size;
         const avgDay = exp / Math.max(1, days);
         const catMap = {};
-        expTx.forEach(t => { catMap[t.categoryName] = (catMap[t.categoryName] || 0) + t.baseAmount; });
+        expTx.forEach(tx => { catMap[tx.categoryName] = (catMap[tx.categoryName] || 0) + tx.baseAmount; });
         const topCat = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
-        const unratedCount = monthTx.filter(t => !t.rating).length;
+        const unratedCount = monthTx.filter(tx => !tx.rating).length;
         insightsEl.innerHTML = `
-          <span class="insight-pill">Avg ¥${avgDay.toFixed(0)}/active day</span>
+          <span class="insight-pill">¥${avgDay.toFixed(0)}/${uiLang === 'zh' ? '活跃日' : 'day'}</span>
           <span class="insight-pill">Top: ${topCat[0]}</span>
-          ${unratedCount ? `<span class="insight-pill" style="background:#fff4e5;color:#c26700;">${unratedCount} unrated</span>` : ''}
+          ${unratedCount ? `<span class="insight-pill" style="background:#fff4e5;color:#c26700;">${unratedCount} ${t('unrated')}</span>` : ''}
         `;
       } else {
         insightsEl.innerHTML = '';
       }
 
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const list = monthTx.filter(t => {
-        if (historyFilter === 'expense' && t.type !== 'expense') return false;
-        if (historyFilter === 'income' && t.type !== 'income') return false;
-        if (historyFilter === 'unrated' && t.rating > 0) return false;
+      const list = monthTx.filter(tx => {
+        if (historyFilter === 'expense' && tx.type !== 'expense') return false;
+        if (historyFilter === 'income' && tx.type !== 'income') return false;
+        if (historyFilter === 'unrated' && tx.rating > 0) return false;
         if (q) {
-          const hay = `${t.categoryName} ${t.place} ${t.note} ${t.payment}`.toLowerCase();
+          const hay = `${tx.categoryName} ${tx.place} ${tx.note} ${tx.payment}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1783,12 +2139,12 @@
 
       const container = document.getElementById('historyList');
       if (!list.length) {
-        container.innerHTML = `<div class="card empty">No entries found for this month</div>`;
+        container.innerHTML = `<div class="card empty">${t('noEntriesMonth')}</div>`;
       } else {
         const grouped = {};
-        list.forEach(t => {
-          if (!grouped[t.date]) grouped[t.date] = [];
-          grouped[t.date].push(t);
+        list.forEach(tx => {
+          if (!grouped[tx.date]) grouped[tx.date] = [];
+          grouped[tx.date].push(tx);
         });
 
         container.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(date => {
@@ -1797,25 +2153,27 @@
           return `
             <div class="day-header">
               <span>${date}</span>
-              <span>Out ¥${dayExp.toFixed(2)}</span>
+              <span>-¥${dayExp.toFixed(2)}</span>
             </div>
-            <div class="card" style="padding:6px 14px;">
+            <div class="card tx-card-group">
               ${rows.map(r => `
-                <div class="tx-row">
-                  <div class="tx-left">
-                    <div class="tx-icon">${r.categoryEmoji}</div>
-                    <div class="tx-meta">
-                      <div class="tx-title">${r.categoryName}${r.rating ? ' · ' + '★'.repeat(r.rating) : ' · Unrated'}${typeof r.lat === 'number' ? ' · 📍' : ''}</div>
-                      <div class="tx-sub">${[r.place, r.payment].filter(Boolean).join(' · ') || 'No details'}</div>
-                      ${r.note ? `<div class="tx-memo">📝 ${escapeHtml(r.note)}</div>` : ''}
-                    </div>
+                <div class="tx-swipe-wrap" data-id="${r.id}">
+                  <div class="tx-swipe-bg">
+                    <button class="tx-swipe-del-btn" onclick="deleteTx('${r.id}')">🗑 ${t('deleteBtn')}</button>
                   </div>
-                  <div class="tx-right">
-                    <div class="tx-amount ${r.type}">${r.type === 'expense' ? '-' : '+'}¥${r.baseAmount.toFixed(2)}</div>
-                    ${r.currency && r.currency !== 'CNY' ? `<div class="tx-orig">${r.amount} ${r.currency}</div>` : ''}
-                    <div class="tx-actions">
-                      <button class="tx-btn edit" onclick="openEditModal('${r.id}')">${r.rating ? 'Edit' : 'Rate/Edit'}</button>
-                      <button class="tx-btn del" onclick="deleteTx('${r.id}')">Delete</button>
+                  <div class="tx-row" data-id="${r.id}">
+                    <div class="tx-left" onclick="openDetailModal('${r.id}')">
+                      <div class="tx-icon">${r.categoryEmoji}</div>
+                      <div class="tx-meta">
+                        <div class="tx-title">${escapeHtml(r.categoryName)}${r.rating ? ' · ' + '★'.repeat(r.rating) : ' · ' + t('unrated')}${typeof r.lat === 'number' ? ' · 📍' : ''}</div>
+                        <div class="tx-sub">${escapeHtml([r.place, r.payment].filter(Boolean).join(' · ') || '—')}</div>
+                        ${r.note ? `<div class="tx-memo">📝 ${escapeHtml(r.note)}</div>` : ''}
+                      </div>
+                    </div>
+                    <div class="tx-right">
+                      <div class="tx-amount ${r.type}" onclick="openDetailModal('${r.id}')">${r.type === 'expense' ? '-' : '+'}¥${r.baseAmount.toFixed(2)}</div>
+                      ${r.currency && r.currency !== 'CNY' ? `<div class="tx-orig" onclick="openDetailModal('${r.id}')">${r.amount} ${r.currency}</div>` : ''}
+                      <button class="tx-edit-pill" onclick="event.stopPropagation();openEditModal('${r.id}')">${r.rating ? t('editBtn') : t('rateBtn')}</button>
                     </div>
                   </div>
                 </div>
@@ -1823,19 +2181,137 @@
             </div>
           `;
         }).join('');
+
+        bindSwipeEvents();
       }
 
-      if (historyView === 'map') {
-        renderSpendingMap();
-      }
+      if (historyView === 'map') renderSpendingMap();
+    }
+
+    // Swipe right to reveal delete button (or full swipe to delete)
+    function bindSwipeEvents() {
+      const rows = document.querySelectorAll('.tx-row');
+      let openRow = null;
+
+      rows.forEach(row => {
+        let startX = 0;
+        let startY = 0;
+        let dx = 0;
+        let swiping = false;
+        let baseOffset = 0;
+
+        row.addEventListener('touchstart', (e) => {
+          if (openRow && openRow !== row) {
+            openRow.style.transform = 'translateX(0px)';
+            openRow = null;
+          }
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          baseOffset = row.dataset.open === '1' ? 86 : 0;
+          dx = 0;
+          swiping = false;
+        }, { passive: true });
+
+        row.addEventListener('touchmove', (e) => {
+          const curX = e.touches[0].clientX - startX;
+          const curY = e.touches[0].clientY - startY;
+          if (!swiping) {
+            if (Math.abs(curX) > 10 && Math.abs(curX) > Math.abs(curY)) {
+              swiping = true;
+              row.classList.add('dragging');
+            } else {
+              return;
+            }
+          }
+          dx = Math.max(0, Math.min(130, baseOffset + curX));
+          row.style.transform = `translateX(${dx}px)`;
+        }, { passive: true });
+
+        row.addEventListener('touchend', () => {
+          if (!swiping) return;
+          row.classList.remove('dragging');
+          if (dx >= 122) {
+            deleteTx(row.dataset.id);
+          } else if (dx >= 48) {
+            row.style.transform = 'translateX(86px)';
+            row.dataset.open = '1';
+            openRow = row;
+          } else {
+            row.style.transform = 'translateX(0px)';
+            row.dataset.open = '0';
+            if (openRow === row) openRow = null;
+          }
+        });
+      });
     }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
     }
 
+    // Read-only detail modal with inline mini map
+    function openDetailModal(id) {
+      const tx = state.transactions.find(item => item.id === id);
+      if (!tx) return;
+      const hasLoc = typeof tx.lat === 'number' && typeof tx.lng === 'number';
+      const html = `
+        <div class="detail-hero">
+          <div class="detail-emoji">${tx.categoryEmoji}</div>
+          <div class="detail-amt ${tx.type}">${tx.type === 'expense' ? '-' : '+'}¥${tx.baseAmount.toFixed(2)}</div>
+          ${tx.currency && tx.currency !== 'CNY' ? `<div class="converted-hint">${tx.amount} ${tx.currency}${tx.rateTime ? ` · ${t('rateTime')}: ${tx.rateTime}` : ''}</div>` : ''}
+        </div>
+        <div class="detail-row"><span class="detail-key">${t('category')}</span><span class="detail-val">${escapeHtml(tx.categoryName)}</span></div>
+        <div class="detail-row"><span class="detail-key">${t('type')}</span><span class="detail-val">${tx.type === 'expense' ? t('expense') : t('income')}</span></div>
+        <div class="detail-row"><span class="detail-key">${t('date')}</span><span class="detail-val">${tx.date}${tx.time ? ' ' + tx.time : ''}</span></div>
+        <div class="detail-row"><span class="detail-key">${t('payment')}</span><span class="detail-val">${escapeHtml(tx.payment || '—')}</span></div>
+        <div class="detail-row"><span class="detail-key">${t('merchantLabel')}</span><span class="detail-val">${escapeHtml(tx.place || '—')}</span></div>
+        <div class="detail-row"><span class="detail-key">${t('rating')}</span><span class="detail-val" style="color:${tx.rating ? 'var(--orange)' : 'var(--muted)'};">${tx.rating ? '★'.repeat(tx.rating) : t('unrated')}</span></div>
+        <div class="detail-row"><span class="detail-key">${t('memoLabel')}</span><span class="detail-val" style="max-width:65%;white-space:pre-wrap;">${escapeHtml(tx.note || '—')}</span></div>
+        ${hasLoc ? `
+          <div style="margin-top:12px;">
+            <div class="card-label" style="margin-bottom:4px;">
+              <span>${t('location')}</span>
+              <a class="map-link" href="https://maps.apple.com/?ll=${tx.lat},${tx.lng}&q=${encodeURIComponent(tx.place || tx.categoryName)}" target="_blank" rel="noopener">${t('openMaps')}</a>
+            </div>
+            <div id="detailMiniMap"></div>
+          </div>
+        ` : ''}
+      `;
+      document.getElementById('detailContent').innerHTML = html;
+      lockScroll();
+      document.getElementById('detailModal').classList.add('open');
+
+      if (hasLoc) {
+        setTimeout(() => {
+          const mapEl = document.getElementById('detailMiniMap');
+          if (!mapEl) return;
+          if (typeof L === 'undefined') {
+            mapEl.innerHTML = `<div class="empty" style="padding-top:64px;">${tx.lat.toFixed(4)}, ${tx.lng.toFixed(4)}</div>`;
+            return;
+          }
+          if (detailMiniMap) {
+            detailMiniMap.remove();
+            detailMiniMap = null;
+          }
+          detailMiniMap = L.map('detailMiniMap', { zoomControl: false, attributionControl: false }).setView([tx.lat, tx.lng], 15);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(detailMiniMap);
+          L.marker([tx.lat, tx.lng]).addTo(detailMiniMap);
+          detailMiniMap.invalidateSize();
+        }, 120);
+      }
+    }
+
+    function closeDetailModal() {
+      if (detailMiniMap) {
+        detailMiniMap.remove();
+        detailMiniMap = null;
+      }
+      document.getElementById('detailModal').classList.remove('open');
+      unlockScroll();
+    }
+
     function openEditModal(id) {
-      const tx = state.transactions.find(t => t.id === id);
+      const tx = state.transactions.find(item => item.id === id);
       if (!tx) return;
       editingTxId = id;
       setEditRating(tx.rating || 0);
@@ -1848,19 +2324,14 @@
       editLocation = (typeof tx.lat === 'number' && typeof tx.lng === 'number') ? { lat: tx.lat, lng: tx.lng } : null;
       updateLocUI('edit');
 
-      // Lock background scroll
-      savedScrollY = window.scrollY || window.pageYOffset || 0;
-      document.body.style.top = `-${savedScrollY}px`;
-      document.body.classList.add('modal-open');
+      lockScroll();
       document.getElementById('editModal').classList.add('open');
     }
 
     function closeEditModal() {
       editingTxId = null;
       document.getElementById('editModal').classList.remove('open');
-      document.body.classList.remove('modal-open');
-      document.body.style.top = '';
-      window.scrollTo(0, savedScrollY);
+      unlockScroll();
     }
 
     function setEditRating(n) {
@@ -1869,11 +2340,11 @@
     }
 
     function saveEditModal() {
-      const tx = state.transactions.find(t => t.id === editingTxId);
+      const tx = state.transactions.find(item => item.id === editingTxId);
       if (!tx) return;
       const amt = parseFloat(document.getElementById('editAmount').value);
       if (!amt || amt <= 0) {
-        showToast('Enter a valid amount');
+        showToast(t('enterAmountHint'));
         return;
       }
       const cur = document.getElementById('editCurrency').value;
@@ -1899,32 +2370,31 @@
       closeEditModal();
       renderHistory();
       renderStats();
-      showToast('Entry updated');
+      showToast(t('updatedToast'));
     }
 
     function deleteTx(id) {
-      state.transactions = state.transactions.filter(t => t.id !== id);
+      state.transactions = state.transactions.filter(item => item.id !== id);
       saveState();
       renderHistory();
       renderStats();
-      showToast('Deleted');
+      showToast(t('deletedToast'));
     }
 
     function renderStats() {
       const month = document.getElementById('monthFilter').value;
       document.getElementById('statsMonthBadge').textContent = month;
-      const monthTx = getFilteredMonthTx().filter(t => t.type === 'expense');
-      const total = monthTx.reduce((s, t) => s + t.baseAmount, 0);
+      const monthTx = getFilteredMonthTx().filter(tx => tx.type === 'expense');
+      const total = monthTx.reduce((s, tx) => s + tx.baseAmount, 0);
 
-      // Donut Chart (SVG)
       const donutEl = document.getElementById('donutContainer');
       if (!monthTx.length || total <= 0) {
-        donutEl.innerHTML = `<div class="empty">No expenses this month</div>`;
+        donutEl.innerHTML = `<div class="empty">${t('noExpMonth')}</div>`;
       } else {
         const map = {};
-        monthTx.forEach(t => {
-          const k = `${t.categoryEmoji} ${t.categoryName}`;
-          map[k] = (map[k] || 0) + t.baseAmount;
+        monthTx.forEach(tx => {
+          const k = `${tx.categoryEmoji} ${tx.categoryName}`;
+          map[k] = (map[k] || 0) + tx.baseAmount;
         });
         const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
         const radius = 56;
@@ -1961,15 +2431,14 @@
         `;
       }
 
-      // Daily Trend Bars
       const trendEl = document.getElementById('trendContainer');
       if (!monthTx.length) {
-        trendEl.innerHTML = `<div class="empty">No trend data yet</div>`;
+        trendEl.innerHTML = `<div class="empty">${t('noTrend')}</div>`;
       } else {
         const dayMap = {};
-        monthTx.forEach(t => {
-          const d = t.date.slice(8, 10);
-          dayMap[d] = (dayMap[d] || 0) + t.baseAmount;
+        monthTx.forEach(tx => {
+          const d = tx.date.slice(8, 10);
+          dayMap[d] = (dayMap[d] || 0) + tx.baseAmount;
         });
         const entries = Object.entries(dayMap).sort((a, b) => a[0].localeCompare(b[0]));
         const maxVal = Math.max(...entries.map(e => e[1]), 1);
@@ -1985,13 +2454,12 @@
         `;
       }
 
-      // Payment Breakdown
       const payEl = document.getElementById('paymentStats');
       if (!monthTx.length) {
-        payEl.innerHTML = `<div class="empty">No payment data yet</div>`;
+        payEl.innerHTML = `<div class="empty">${t('noPay')}</div>`;
       } else {
         const pMap = {};
-        monthTx.forEach(t => { pMap[t.payment || 'Other'] = (pMap[t.payment || 'Other'] || 0) + t.baseAmount; });
+        monthTx.forEach(tx => { pMap[tx.payment || 'Other'] = (pMap[tx.payment || 'Other'] || 0) + tx.baseAmount; });
         const sortedP = Object.entries(pMap).sort((a, b) => b[1] - a[1]);
         payEl.innerHTML = sortedP.map(([name, val]) => {
           const pct = total > 0 ? Math.round((val / total) * 100) : 0;
@@ -2007,19 +2475,18 @@
         }).join('');
       }
 
-      // Rating Insights
-      const rated = state.transactions.filter(t => t.rating > 0);
+      const rated = state.transactions.filter(tx => tx.rating > 0);
       const ratingBox = document.getElementById('ratingStats');
       if (!rated.length) {
-        ratingBox.innerHTML = 'No rated entries yet';
+        ratingBox.innerHTML = t('noRated');
         ratingBox.className = 'empty';
       } else {
-        const avg = rated.reduce((s, t) => s + t.rating, 0) / rated.length;
+        const avg = rated.reduce((s, tx) => s + tx.rating, 0) / rated.length;
         ratingBox.className = '';
         ratingBox.innerHTML = `
-          <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Average Rating: ★ ${avg.toFixed(1)} / 5 (${rated.length} entries)</div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:8px;">★ ${avg.toFixed(1)} / 5 (${rated.length})</div>
           ${[5,4,3,2,1].map(star => {
-            const cnt = rated.filter(t => t.rating === star).length;
+            const cnt = rated.filter(tx => tx.rating === star).length;
             const pct = Math.round((cnt / rated.length) * 100);
             return `
               <div class="bar-row" style="margin-bottom:6px;">
@@ -2035,7 +2502,6 @@
       }
     }
 
-    // FX Calculator
     function calcFX() {
       const amt = parseFloat(document.getElementById('fxAmount').value) || 0;
       const fromCur = document.getElementById('fxFromCur').value || 'VND';
@@ -2044,7 +2510,7 @@
       const unit = convertCurrency(1, fromCur, toCur);
       const toObj = CURRENCIES.find(c => c.code === toCur) || { sym: '' };
       document.getElementById('fxResult').textContent = `${toObj.sym} ${converted.toLocaleString(undefined, { maximumFractionDigits: converted >= 100 ? 0 : 4 })}`;
-      document.getElementById('fxUnitRate').textContent = `1 ${fromCur} = ${unit >= 100 ? unit.toFixed(2) : unit.toFixed(6)} ${toCur} · Rate time: ${getRateTimeLabel()}`;
+      document.getElementById('fxUnitRate').textContent = `1 ${fromCur} = ${unit >= 100 ? unit.toFixed(2) : unit.toFixed(6)} ${toCur} · ${t('rateTime')}: ${getRateTimeLabel()}`;
 
       document.getElementById('fxTable').innerHTML = CURRENCIES.filter(c => c.code !== fromCur).map(c => {
         const val = convertCurrency(amt, fromCur, c.code);
@@ -2059,14 +2525,13 @@
 
     function swapFX() {
       const f = document.getElementById('fxFromCur');
-      const t = document.getElementById('fxToCur');
+      const tp = document.getElementById('fxToCur');
       const tmp = f.value;
-      f.value = t.value;
-      t.value = tmp;
+      f.value = tp.value;
+      tp.value = tmp;
       calcFX();
     }
 
-    // Category Management
     function setManageType(type) {
       manageType = type;
       document.getElementById('manageExpBtn').classList.toggle('active', type === 'expense');
@@ -2080,8 +2545,8 @@
       if (!box) return;
       box.innerHTML = list.map(c => `
         <div class="manage-cat-item">
-          <span>${c.emoji} ${c.name}</span>
-          <button class="cat-del-btn" onclick="deleteCategory('${manageType}', '${c.id}')">Delete</button>
+          <span>${c.emoji} ${escapeHtml(c.name)}</span>
+          <button class="cat-del-btn" onclick="deleteCategory('${manageType}', '${c.id}')">${t('deleteBtn')}</button>
         </div>
       `).join('');
     }
@@ -2089,28 +2554,18 @@
     function addCategory() {
       const emoji = document.getElementById('newCatEmoji').value.trim() || '🏷️';
       const name = document.getElementById('newCatName').value.trim();
-      if (!name) {
-        showToast('Enter a category name');
-        return;
-      }
-      state.categories[manageType].push({
-        id: 'cat_' + Date.now(),
-        name,
-        emoji
-      });
+      if (!name) return;
+      state.categories[manageType].push({ id: 'cat_' + Date.now(), name, emoji });
       saveState();
       document.getElementById('newCatEmoji').value = '';
       document.getElementById('newCatName').value = '';
       renderCategories();
       renderManageCategories();
-      showToast('Category added');
+      showToast(t('savedToast'));
     }
 
     function deleteCategory(type, id) {
-      if (state.categories[type].length <= 1) {
-        showToast('Keep at least 1 category');
-        return;
-      }
+      if (state.categories[type].length <= 1) return;
       state.categories[type] = state.categories[type].filter(c => c.id !== id);
       if (currentType === type && selectedCategory === id) {
         selectedCategory = state.categories[type][0]?.id || '';
@@ -2118,7 +2573,7 @@
       saveState();
       renderCategories();
       renderManageCategories();
-      showToast('Category deleted');
+      showToast(t('deletedToast'));
     }
 
     function saveBudget() {
@@ -2126,7 +2581,7 @@
       state.budget = isNaN(val) ? 0 : val;
       saveState();
       renderHistory();
-      showToast('Budget updated');
+      showToast(t('updatedToast'));
     }
 
     function exportJSON() {
@@ -2157,23 +2612,23 @@
           renderManageCategories();
           renderHistory();
           renderStats();
-          showToast('Backup restored');
+          showToast(t('updatedToast'));
         } catch {
-          showToast('Invalid JSON file');
+          showToast('Invalid JSON');
         }
       };
       reader.readAsText(file);
     }
 
     function clearAllData() {
-      if (!confirm('Clear all local ledger data? Make sure you have exported a backup first.')) return;
+      if (!confirm(uiLang === 'zh' ? '确定清空本地所有账单数据吗？请确保已导出备份。' : 'Clear all local ledger data? Make sure you have exported a backup first.')) return;
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_STATE);
       renderCategories();
       renderManageCategories();
       renderHistory();
       renderStats();
-      showToast('Local data cleared');
+      showToast(t('deletedToast'));
     }
 
     init();
