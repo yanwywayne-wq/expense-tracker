@@ -180,10 +180,11 @@
       transition: opacity 0.18s ease, transform 0.22s var(--ease-spring);
     }
 
-    .stats-scoped-body.switching {
-      opacity: 0.32;
-      transform: translateY(3px);
-    }
+    .stats-scoped-body.switching { opacity: 1; transform: none; }
+    .stats-scoped-body .card { transition: border-color .2s ease, box-shadow .2s ease; }
+    .stats-scoped-body .card > div:not(.card-label) { overflow-anchor: none; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
     /* Matte Paper Cards */
     .card {
@@ -1443,7 +1444,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v4.1</span>
+      <span class="ver-pill">v4.2</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1746,7 +1747,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v4.1</div>
+      <div class="version-footer">LEDGER · ATELIER v4.2</div>
     </section>
   </main>
 
@@ -2353,6 +2354,7 @@
     }
 
     function shiftMonth(delta) {
+      tactile();
       const now = new Date();
       const fallback = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
       const current = document.getElementById('statsMonthFilter').value || document.getElementById('monthFilter').value || fallback;
@@ -2364,6 +2366,7 @@
     }
 
     function shiftYear(delta) {
+      tactile();
       statsYear += delta;
       document.getElementById('statsYearLabel').textContent = String(statsYear);
       renderScopedStats(true);
@@ -2487,7 +2490,13 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+      catch (error) { console.error('Ledger storage failed', error); showToast(uiLang === 'zh' ? '保存失败：设备存储空间不足或不可用' : 'Save failed: device storage unavailable', true); return false; }
+    }
+
+    function tactile(kind = 'tap') {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (typeof navigator.vibrate === 'function') navigator.vibrate(kind === 'success' ? [12, 35, 12] : kind === 'error' ? [25, 40, 25] : 8);
     }
 
     function showToast(msg, warn = false) {
@@ -2578,6 +2587,7 @@
 
     function switchTab(id, key, btn) {
       if (currentTabKey === key) return;
+      tactile();
       currentTabKey = key;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + id).classList.add('active');
@@ -2783,6 +2793,7 @@
 
     function selectCategory(id) {
       selectedCategory = id;
+      tactile();
       renderCategories();
     }
 
@@ -2791,6 +2802,7 @@
       const btns = document.querySelectorAll('#starRow .star-btn');
       btns.forEach((b, i) => b.classList.toggle('active', i < selectedRating));
       document.getElementById('ratingLabel').textContent = t('ratingLabels')[selectedRating] || t('unrated');
+      tactile();
     }
 
     function renderPaymentChips() {
@@ -2875,6 +2887,7 @@
       card.classList.remove('shake-error');
       void card.offsetWidth;
       card.classList.add('shake-error');
+      tactile('error');
       setTimeout(() => card.classList.remove('shake-error'), 450);
     }
 
@@ -2898,7 +2911,7 @@
         showToast(t('enterAmountHint'), true);
         return;
       }
-      if (!date) return;
+      if (!date) { showToast(uiLang === 'zh' ? '请选择日期' : 'Please select a date', true); tactile('error'); return; }
 
       const currency = document.getElementById('currencyInput').value;
       const baseAmount = convertToCNY(amount, currency);
@@ -2927,8 +2940,9 @@
       }
 
       state.transactions.unshift(tx);
+      if (!saveState()) { state.transactions.shift(); return; }
       trendDirty = true;
-      saveState();
+      tactile('success');
 
       // Clear form & play tactile confirmation
       document.getElementById('amountInput').value = '';
@@ -3114,7 +3128,10 @@
           lastSwipeTime = Date.now();
           row.classList.remove('dragging');
           if (dx <= -122) {
-            deleteTx(row.dataset.id);
+            row.style.transform = 'translateX(-86px)';
+            row.dataset.open = '1';
+            openRow = row;
+            tactile();
           } else if (dx <= -48) {
             row.style.transform = 'translateX(-86px)';
             row.dataset.open = '1';
@@ -3250,6 +3267,7 @@
       const tx = state.transactions.find(item => item.id === id);
       if (!tx) return;
       editingTxId = id;
+      editRatingVal = -1;
       setEditRating(tx.rating || 0);
       populateEditCategorySelect(tx);
       document.getElementById('editNote').value = tx.note || '';
@@ -3313,7 +3331,8 @@
         tx.rateTime = cur === getBaseCurrency() ? '' : getRateTimeLabel();
       }
       trendDirty = true;
-      saveState();
+      if (!saveState()) return;
+      tactile('success');
       closeEditModal();
       renderHistory();
       renderScopedStats(false);
@@ -3322,9 +3341,11 @@
     }
 
     function deleteTx(id) {
+      const previous = state.transactions;
       state.transactions = state.transactions.filter(item => item.id !== id);
+      if (!saveState()) { state.transactions = previous; return; }
+      tactile('success');
       trendDirty = true;
-      saveState();
       renderHistory();
       renderScopedStats(false);
       if (currentTabKey === 'stats') renderTrendChart();
@@ -3446,12 +3467,10 @@
         paint();
         return;
       }
+      // Paint synchronously: avoid the 95ms dim/flash and keep the independent timeline untouched.
       clearTimeout(statsSwapTimer);
-      body.classList.add('switching');
-      statsSwapTimer = setTimeout(() => {
-        paint();
-        requestAnimationFrame(() => body.classList.remove('switching'));
-      }, 95);
+      body.classList.remove('switching');
+      paint();
     }
 
     // Independent Global 10-Day Trend Chart (zero flicker on month switch, pre-sized columns, tap-to-inspect)
