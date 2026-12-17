@@ -97,6 +97,34 @@
       transform: scale(0.95);
     }
 
+    /* Ledger 1.1: quiet surfaces and consistent motion */
+    :root {
+      --radius: 20px;
+      --shadow-card: 0 1px 2px rgba(28,26,23,.025), 0 5px 18px rgba(28,26,23,.025);
+      --shadow-dock: 0 10px 28px rgba(28,26,23,.09), 0 1px 0 rgba(255,255,255,.85) inset;
+    }
+    .card { border-color: rgba(28,26,23,.055); }
+    .card-label { letter-spacing: .055em; }
+    .segment button { min-height: 38px; }
+    .segment button.active { box-shadow: 0 1px 5px rgba(28,26,23,.07); }
+    .cat-item { min-height: 72px; }
+    .cat-item.selected { box-shadow: 0 1px 5px rgba(30,77,64,.075); }
+    .month-nav-btn { font-size: 22px; font-weight: 400; }
+    .bottom-nav { border-color: rgba(28,26,23,.065); }
+    .nav-btn.active:not(.nav-center) { background: rgba(235,242,239,.8); }
+    .nav-btn.nav-center { box-shadow: 0 4px 12px rgba(30,77,64,.2); }
+    .primary-btn { box-shadow: 0 4px 14px rgba(30,77,64,.17); }
+    .stats-scoped-body { transition: none; }
+    .stats-scoped-body.switching { opacity: 1; transform: none; }
+    .trend-col:active .trend-fill { transform: scaleX(1.12); }
+    @media (hover: hover) {
+      .cat-item:hover:not(.selected), .chip:hover:not(.active) { background: #eae7e0; }
+      .secondary-btn:hover { border-color: rgba(30,77,64,.25); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .trend-fill, .progress-fill, .bar-fill { transition: none !important; }
+    }
+
     /* Editorial Header */
     .app-header {
       position: sticky;
@@ -1459,7 +1487,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.0</span>
+      <span class="ver-pill">v1.1</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1763,7 +1791,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.0</div>
+      <div class="version-footer">LEDGER · ATELIER v1.1</div>
     </section>
   </main>
 
@@ -2605,6 +2633,7 @@
 
     function switchTab(id, key, btn) {
       if (currentTabKey === key) return;
+      if (document.activeElement instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) document.activeElement.blur();
       tactile();
       currentTabKey = key;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -2635,6 +2664,7 @@
       document.getElementById('histMapBtn').classList.toggle('active', view === 'map');
       document.getElementById('historyListView').style.display = view === 'list' ? 'block' : 'none';
       document.getElementById('historyMapView').style.display = view === 'map' ? 'block' : 'none';
+      tactile();
       if (view === 'map') renderSpendingMap();
     }
 
@@ -3487,7 +3517,7 @@
         paint();
         return;
       }
-      // Paint synchronously: avoid the 95ms dim/flash and keep the independent timeline untouched.
+      // Synchronous updates avoid opacity flashes and leave the daily trend anchored in place.
       clearTimeout(statsSwapTimer);
       body.classList.remove('switching');
       paint();
