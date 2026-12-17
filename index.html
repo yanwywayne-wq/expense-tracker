@@ -841,7 +841,7 @@
       word-break: break-word;
     }
 
-    /* Donut & 10-day Elastic Spring Trend Charts */
+    /* Donut & 10-day Native Smooth Scroll Trend Charts */
     .donut-wrap {
       display: flex;
       align-items: center;
@@ -883,27 +883,24 @@
 
     .trend-scroll {
       overflow-x: auto;
+      overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
+      overscroll-behavior-x: auto;
       width: 100%;
     }
 
     .trend-bars {
       display: flex;
       align-items: flex-end;
-      height: 140px;
-      padding-top: 8px;
-      width: 100%;
-      will-change: transform;
-    }
-
-    .trend-bars.spring-back {
-      transition: transform 0.45s cubic-bezier(0.22, 1.28, 0.36, 1);
+      height: 142px;
+      padding: 8px 10px 2px 4px;
+      width: max-content;
+      min-width: 100%;
+      box-sizing: border-box;
     }
 
     .trend-col {
-      flex: 0 0 10%;
-      width: 10%;
+      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1188,7 +1185,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v3.2</span>
+      <span class="ver-pill">v3.3</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1486,9 +1483,10 @@
           </label>
           <button class="danger-btn" onclick="clearAllData()" data-i18n="clearAll">Clear All Local Data</button>
         </div>
+        <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">Ledger Version v3.2</div>
+      <div class="version-footer">Ledger Version v3.3</div>
     </section>
   </main>
 
@@ -1691,6 +1689,7 @@
         exportJson: 'Export JSON Backup',
         importJson: 'Import JSON Backup',
         clearAll: 'Clear All Local Data',
+        backupHint: 'Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.',
         entryDetails: 'Entry Details',
         editEntryTitle: 'Edit / Rate Entry',
         editBtn: 'Edit',
@@ -1771,7 +1770,7 @@
         scopeAll: '全部',
         catShare: '分类占比（环形图）',
         dailyTrend: '单日消费趋势',
-        swipe10Hint: '左右拉 · 同屏 10 天',
+        swipe10Hint: '左右滑 · 同屏 10 天',
         paymentBreakdown: '支付方式占比',
         ratingInsights: '评分洞察',
         noEntriesForRating: '该评分下暂无消费记录',
@@ -1801,6 +1800,7 @@
         exportJson: '导出 JSON 备份',
         importJson: '导入 JSON 备份',
         clearAll: '清空本地所有数据',
+        backupHint: '备份包含全部账单、自定义分类、支付方式、语言、基准货币、预算、定位偏好及缓存汇率。',
         entryDetails: '消费详情',
         editEntryTitle: '编辑 / 评分',
         editBtn: '编辑',
@@ -2754,46 +2754,6 @@
       });
     }
 
-    function bindTrendSpring(scrollEl, barsEl) {
-      if (!scrollEl || !barsEl) return;
-      let startX = 0;
-      let pulling = false;
-      let currentStretch = 0;
-
-      scrollEl.addEventListener('touchstart', (e) => {
-        startX = e.touches[0].clientX;
-        pulling = false;
-        currentStretch = 0;
-        barsEl.classList.remove('spring-back');
-      }, { passive: true });
-
-      scrollEl.addEventListener('touchmove', (e) => {
-        const dx = e.touches[0].clientX - startX;
-        const atLeft = scrollEl.scrollLeft <= 1;
-        const maxScroll = Math.max(0, scrollEl.scrollWidth - scrollEl.clientWidth);
-        const atRight = scrollEl.scrollLeft >= maxScroll - 1;
-
-        if ((atLeft && dx > 0) || (atRight && dx < 0)) {
-          pulling = true;
-          currentStretch = Math.sign(dx) * Math.min(54, Math.pow(Math.abs(dx), 0.72) * 2.2);
-          barsEl.style.transform = `translateX(${currentStretch}px)`;
-        } else if (pulling) {
-          barsEl.style.transform = 'translateX(0px)';
-          pulling = false;
-        }
-      }, { passive: true });
-
-      const release = () => {
-        if (!pulling && currentStretch === 0) return;
-        barsEl.classList.add('spring-back');
-        barsEl.style.transform = 'translateX(0px)';
-        pulling = false;
-        currentStretch = 0;
-      };
-      scrollEl.addEventListener('touchend', release, { passive: true });
-      scrollEl.addEventListener('touchcancel', release, { passive: true });
-    }
-
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
     }
@@ -3039,7 +2999,7 @@
         `;
       }
 
-      // Daily Spending Trend: horizontally scrollable continuous timeline, 10 days visible + spring elastic drag
+      // Daily Spending Trend: native smooth elastic scroll, exact 10 columns per viewport width
       const trendEl = document.getElementById('trendContainer');
       const allExpTx = state.transactions.filter(tx => tx.type === 'expense');
       if (!allExpTx.length) {
@@ -3090,12 +3050,21 @@
             </div>
           </div>
         `;
-        setTimeout(() => {
+
+        // Set exact column width so 10 days fit cleanly inside the visible area without clipping the last day
+        requestAnimationFrame(() => {
           const sc = document.getElementById('trendScrollBox');
-          const bars = document.getElementById('trendBarsInner');
-          if (sc) sc.scrollLeft = sc.scrollWidth;
-          bindTrendSpring(sc, bars);
-        }, 40);
+          if (!sc) return;
+          const usableWidth = Math.max(260, sc.clientWidth - 14);
+          const colW = Math.floor(usableWidth / 10);
+          sc.querySelectorAll('.trend-col').forEach(col => {
+            col.style.width = `${colW}px`;
+            col.style.flexBasis = `${colW}px`;
+          });
+          setTimeout(() => {
+            sc.scrollLeft = sc.scrollWidth;
+          }, 20);
+        });
       }
 
       // Payment Breakdown
@@ -3234,7 +3203,20 @@
 
     function exportJSON() {
       const dateStr = new Date().toISOString().slice(0, 10);
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const backupPayload = {
+        ...state,
+        preferences: {
+          uiLang,
+          baseCurrency: getBaseCurrency(),
+          budget: state.budget,
+          payments: getPayments(),
+          locConsent: localStorage.getItem(LOC_CONSENT_KEY) || '',
+          statsScope,
+          ratesFromCNY,
+          ratesUpdatedAt
+        }
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -3254,10 +3236,47 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed.transactions || !Array.isArray(parsed.transactions)) throw new Error('Invalid');
-          state = { ...structuredClone(DEFAULT_STATE), ...parsed, categoriesUpgradedV2: true };
+          const prefs = parsed.preferences || {};
+
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            categoriesUpgradedV2: true
+          };
+          delete state.preferences;
+
+          if (prefs.baseCurrency) state.baseCurrency = prefs.baseCurrency;
+          if (prefs.budget !== undefined) state.budget = prefs.budget;
+          if (Array.isArray(prefs.payments) && prefs.payments.length) state.payments = prefs.payments;
           if (!Array.isArray(state.payments) || !state.payments.length) state.payments = [...DEFAULT_PAYMENTS];
+
+          if (prefs.uiLang === 'zh' || prefs.uiLang === 'en') {
+            uiLang = prefs.uiLang;
+            localStorage.setItem(LANG_KEY, uiLang);
+          }
+          if (prefs.locConsent) {
+            localStorage.setItem(LOC_CONSENT_KEY, prefs.locConsent);
+          }
+          if (prefs.statsScope === 'month' || prefs.statsScope === 'year' || prefs.statsScope === 'all') {
+            statsScope = prefs.statsScope;
+            document.getElementById('scopeMonthBtn').classList.toggle('active', statsScope === 'month');
+            document.getElementById('scopeYearBtn').classList.toggle('active', statsScope === 'year');
+            document.getElementById('scopeAllBtn').classList.toggle('active', statsScope === 'all');
+            document.getElementById('statsMonthSwitcher').style.display = statsScope === 'month' ? 'flex' : 'none';
+            document.getElementById('statsYearSwitcher').style.display = statsScope === 'year' ? 'flex' : 'none';
+          }
+          if (prefs.ratesFromCNY && typeof prefs.ratesFromCNY === 'object') {
+            ratesFromCNY = { ...DEFAULT_RATES_FROM_CNY, ...prefs.ratesFromCNY };
+            localStorage.setItem(RATES_KEY, JSON.stringify(ratesFromCNY));
+          }
+          if (prefs.ratesUpdatedAt) {
+            ratesUpdatedAt = prefs.ratesUpdatedAt;
+            localStorage.setItem(RATES_TIME_KEY, ratesUpdatedAt);
+          }
+
           saveState();
-          populateEditPaymentSelect();
+          document.getElementById('budgetInput').value = state.budget || '';
+          populateCurrencySelects();
           applyLanguage();
           showToast(t('updatedToast'));
         } catch {
@@ -3271,7 +3290,7 @@
       if (!confirm(uiLang === 'zh' ? '确定清空本地所有账单数据吗？请确保已导出备份。' : 'Clear all local ledger data? Make sure you have exported a backup first.')) return;
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_STATE);
-      populateEditPaymentSelect();
+      populateCurrencySelects();
       applyLanguage();
       showToast(t('deletedToast'));
     }
