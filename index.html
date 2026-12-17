@@ -19,6 +19,7 @@
       --green: #34c759;
       --red: #ff3b30;
       --orange: #ff9500;
+      --purple: #af52de;
       --radius: 18px;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -36,7 +37,7 @@
       background: var(--bg);
       color: var(--text);
       padding-top: var(--safe-top);
-      padding-bottom: calc(92px + var(--safe-bottom));
+      padding-bottom: calc(96px + var(--safe-bottom));
       min-height: 100vh;
     }
 
@@ -60,21 +61,14 @@
       margin: 0;
     }
 
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      border: none;
-      background: var(--card);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 13px;
+    .header-badge {
+      font-size: 11px;
       font-weight: 600;
+      color: var(--muted);
+      background: var(--card);
+      padding: 5px 10px;
+      border-radius: 999px;
       box-shadow: var(--shadow);
-      cursor: pointer;
     }
 
     .container {
@@ -152,6 +146,8 @@
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
+      width: auto;
+      flex-shrink: 0;
     }
 
     .amount-input {
@@ -190,6 +186,7 @@
     input[type="time"],
     input[type="text"],
     input[type="number"],
+    input[type="month"],
     select,
     textarea {
       width: 100%;
@@ -211,6 +208,9 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
 
     .cat-item {
@@ -337,7 +337,7 @@
     .stat-box {
       background: #f7f7fa;
       border-radius: 12px;
-      padding: 10px;
+      padding: 10px 6px;
       text-align: center;
     }
 
@@ -350,6 +350,22 @@
     .stat-box .val {
       font-size: 15px;
       font-weight: 700;
+    }
+
+    .insight-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .insight-pill {
+      background: #f2f7ff;
+      color: #0b57d0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
     }
 
     .progress-track {
@@ -394,6 +410,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .tx-icon {
@@ -410,6 +427,7 @@
 
     .tx-meta {
       min-width: 0;
+      flex: 1;
     }
 
     .tx-title {
@@ -423,6 +441,15 @@
     .tx-sub {
       font-size: 12px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-memo {
+      font-size: 12px;
+      color: #3a3a3c;
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -451,13 +478,98 @@
       color: var(--muted);
     }
 
-    .tx-del {
+    .tx-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .tx-btn {
       font-size: 11px;
-      color: var(--red);
+      font-weight: 600;
       background: transparent;
       border: none;
-      padding: 2px 0 0;
+      padding: 2px 0;
       cursor: pointer;
+    }
+
+    .tx-btn.edit {
+      color: var(--accent);
+    }
+
+    .tx-btn.del {
+      color: var(--red);
+    }
+
+    /* Donut & Charts */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 8px 0 12px;
+    }
+
+    .donut-legend {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .trend-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 92px;
+      padding-top: 8px;
+    }
+
+    .trend-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .trend-fill {
+      width: 100%;
+      background: linear-gradient(180deg, #34c759, #007aff);
+      border-radius: 4px 4px 2px 2px;
+      min-height: 2px;
+    }
+
+    .trend-lbl {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .bar-row {
@@ -485,21 +597,142 @@
       border-radius: 999px;
     }
 
+    /* Manage Category List */
+    .manage-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .manage-cat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f7f7fa;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .cat-del-btn {
+      border: none;
+      background: #ffeceb;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* FX Calculator */
+    .fx-swap-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -6px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .swap-btn {
+      border: 2px solid var(--bg);
+      background: var(--text);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .fx-grid-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #f0f0f5;
+      font-size: 14px;
+    }
+
+    .fx-grid-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 18px 16px calc(18px + var(--safe-bottom));
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.16);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-group {
+      background: #f7f7fa;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .field-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Bottom Nav (5 tabs) */
     .bottom-nav {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
       bottom: calc(12px + var(--safe-bottom));
-      width: calc(100% - 28px);
-      max-width: 520px;
-      background: rgba(255, 255, 255, 0.86);
+      width: calc(100% - 20px);
+      max-width: 540px;
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-radius: 999px;
-      padding: 6px;
+      padding: 5px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
       z-index: 30;
     }
@@ -508,8 +741,8 @@
       border: none;
       background: transparent;
       border-radius: 999px;
-      padding: 8px 4px;
-      font-size: 11px;
+      padding: 8px 2px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--muted);
       display: flex;
@@ -541,7 +774,7 @@
       font-size: 13px;
       font-weight: 600;
       transition: transform 0.25s ease;
-      z-index: 50;
+      z-index: 80;
       pointer-events: none;
     }
 
@@ -553,7 +786,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 14px;
-      padding: 24px 0;
+      padding: 20px 0;
     }
   </style>
 </head>
@@ -562,10 +795,7 @@
 
   <header class="app-header">
     <h1 id="pageTitle" class="app-title">New Entry</h1>
-    <div class="header-actions">
-      <button class="icon-btn" onclick="exportJSON()">Export JSON</button>
-      <button class="icon-btn" onclick="exportCSV()">CSV</button>
-    </div>
+    <div id="headerRateBadge" class="header-badge">CNY Base</div>
   </header>
 
   <main class="container">
@@ -582,15 +812,7 @@
           <span id="baseHint">Base: CNY (¥)</span>
         </div>
         <div class="amount-row">
-          <select id="currencyInput" class="currency-select" onchange="updateConvertedHint()">
-            <option value="CNY">CNY ¥</option>
-            <option value="VND">VND ₫</option>
-            <option value="SGD">SGD S$</option>
-            <option value="USD">USD $</option>
-            <option value="THB">THB ฿</option>
-            <option value="TWD">TWD NT$</option>
-            <option value="JPY">JPY ¥</option>
-          </select>
+          <select id="currencyInput" class="currency-select" onchange="updateConvertedHint()"></select>
           <input id="amountInput" class="amount-input" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="updateConvertedHint()" />
         </div>
         <div id="convertedHint" class="converted-hint">Enter an amount to calculate CNY equivalent</div>
@@ -608,7 +830,10 @@
       </div>
 
       <div class="card">
-        <div class="card-label">Category *</div>
+        <div class="card-label">
+          <span>Category *</span>
+          <span id="catCountLabel" style="font-weight:500;"></span>
+        </div>
         <div id="categoryGrid" class="cat-grid"></div>
       </div>
 
@@ -627,14 +852,14 @@
       </div>
 
       <div class="card">
-        <div class="card-label">Merchant / Place (Optional)</div>
+        <div class="card-label">Merchant / Place & Payment</div>
         <input id="placeInput" type="text" placeholder="Where did you spend this?" />
         <div id="paymentChips" class="chips"></div>
       </div>
 
       <div class="card">
-        <div class="card-label">Note (Optional)</div>
-        <textarea id="noteInput" placeholder="Add a short note..."></textarea>
+        <div class="card-label">Memo / Description</div>
+        <textarea id="noteInput" placeholder="Write a memo or description for this entry..."></textarea>
       </div>
 
       <button class="primary-btn" onclick="saveTransaction()">Save Entry</button>
@@ -645,7 +870,7 @@
       <div class="card">
         <div class="card-label">
           <span>Monthly Overview (CNY)</span>
-          <input id="monthFilter" type="month" style="width:auto;font-size:12px;" onchange="renderHistory()" />
+          <input id="monthFilter" type="month" style="width:auto;font-size:12px;" onchange="renderHistory();renderStats();" />
         </div>
         <div class="summary-grid">
           <div class="stat-box">
@@ -668,10 +893,11 @@
         <div class="progress-track">
           <div id="budgetBar" class="progress-fill" style="width:0%;"></div>
         </div>
+        <div id="historyInsights" class="insight-row"></div>
       </div>
 
       <div class="card">
-        <input id="searchInput" type="text" placeholder="Search notes, places, or categories..." oninput="renderHistory()" />
+        <input id="searchInput" type="text" placeholder="Search memos, places, or categories..." oninput="renderHistory()" />
         <div class="chips">
           <button class="chip active" data-filter="all" onclick="setFilter('all', this)">All</button>
           <button class="chip" data-filter="expense" onclick="setFilter('expense', this)">Expense</button>
@@ -686,12 +912,60 @@
     <!-- STATS PAGE -->
     <section id="page-stats" class="page">
       <div class="card">
-        <div class="card-label">Category Breakdown (Current Month, CNY)</div>
-        <div id="catStats"></div>
+        <div class="card-label">
+          <span>Category Share (Donut Chart)</span>
+          <span id="statsMonthBadge"></span>
+        </div>
+        <div id="donutContainer"></div>
       </div>
+
+      <div class="card">
+        <div class="card-label">Daily Spending Trend (CNY)</div>
+        <div id="trendContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Payment Breakdown</div>
+        <div id="paymentStats"></div>
+      </div>
+
       <div class="card">
         <div class="card-label">Rating Insights</div>
-        <div id="ratingStats" class="empty">No rated expenses yet</div>
+        <div id="ratingStats" class="empty">No rated entries yet</div>
+      </div>
+    </section>
+
+    <!-- FX CALCULATOR PAGE -->
+    <section id="page-fx" class="page">
+      <div class="card">
+        <div class="card-label">
+          <span>From Currency</span>
+          <span id="fxTimeBadge" style="font-size:11px;text-transform:none;"></span>
+        </div>
+        <div class="amount-row">
+          <select id="fxFromCur" class="currency-select" onchange="calcFX()"></select>
+          <input id="fxAmount" class="amount-input" type="number" step="0.01" inputmode="decimal" value="100" oninput="calcFX()" />
+        </div>
+      </div>
+
+      <div class="fx-swap-row">
+        <button class="swap-btn" onclick="swapFX()" title="Swap">⇅</button>
+      </div>
+
+      <div class="card">
+        <div class="card-label">To Currency</div>
+        <div class="amount-row">
+          <select id="fxToCur" class="currency-select" onchange="calcFX()"></select>
+          <div id="fxResult" style="font-size:32px;font-weight:700;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;">0.00</div>
+        </div>
+        <div id="fxUnitRate" class="converted-hint" style="margin-top:8px;"></div>
+      </div>
+
+      <button class="secondary-btn" style="width:100%;margin-bottom:12px;" onclick="fetchLiveRates(true)">Refresh Rates Now</button>
+
+      <div class="card">
+        <div class="card-label">All Currencies Comparison</div>
+        <div id="fxTable"></div>
       </div>
     </section>
 
@@ -706,25 +980,29 @@
       </div>
 
       <div class="card">
-        <div class="card-label">Exchange Rates (Live / Offline Cache)</div>
+        <div class="card-label">Exchange Rate Status</div>
         <div id="rateStatusText" style="font-size:13px;color:var(--muted);margin-bottom:8px;">Loading rates...</div>
-        <button class="secondary-btn" style="width:100%;" onclick="fetchLiveRates(true)">Refresh Live Rates Now</button>
+        <button class="secondary-btn" style="width:100%;" onclick="fetchLiveRates(true)">Update Rates Now</button>
       </div>
 
       <div class="card">
-        <div class="card-label">Add Custom Category</div>
+        <div class="card-label">Manage Categories</div>
+        <div class="segment" style="margin-bottom:10px;">
+          <button id="manageExpBtn" class="active" onclick="setManageType('expense')">Expense</button>
+          <button id="manageIncBtn" onclick="setManageType('income')">Income</button>
+        </div>
         <div class="two-col" style="margin-bottom:8px;">
           <input id="newCatEmoji" type="text" placeholder="Emoji (e.g. ☕)" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
           <input id="newCatName" type="text" placeholder="Name (e.g. Coffee)" style="background:#f7f7fa;padding:10px;border-radius:10px;" />
         </div>
         <button class="secondary-btn" style="width:100%;" onclick="addCategory()">+ Add Category</button>
+        <div id="manageCatList" class="manage-cat-list"></div>
       </div>
 
       <div class="card">
-        <div class="card-label">Backup & Restore</div>
+        <div class="card-label">Data Backup</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="secondary-btn" onclick="exportJSON()">Download JSON Backup</button>
-          <button class="secondary-btn" onclick="exportCSV()">Download CSV Spreadsheet</button>
+          <button class="secondary-btn" onclick="exportJSON()">Export JSON Backup</button>
           <label class="secondary-btn" style="text-align:center;display:block;">
             Import JSON Backup
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
@@ -734,6 +1012,55 @@
       </div>
     </section>
   </main>
+
+  <!-- Edit / Rate Transaction Modal -->
+  <div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeEditModal()">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>Edit / Rate Entry</span>
+        <button class="secondary-btn" style="padding:6px 12px;font-size:13px;" onclick="closeEditModal()">Close</button>
+      </div>
+      <div class="field-group">
+        <div class="field-lbl">Rating</div>
+        <div id="editStarRow" class="stars">
+          <button class="star-btn" onclick="setEditRating(1)">★</button>
+          <button class="star-btn" onclick="setEditRating(2)">★</button>
+          <button class="star-btn" onclick="setEditRating(3)">★</button>
+          <button class="star-btn" onclick="setEditRating(4)">★</button>
+          <button class="star-btn" onclick="setEditRating(5)">★</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-lbl">Memo / Description</div>
+        <textarea id="editNote" placeholder="Add or edit memo..."></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-lbl">Merchant / Place</div>
+        <input id="editPlace" type="text" placeholder="Merchant or place" />
+      </div>
+      <div class="two-col" style="margin-bottom:10px;">
+        <div class="field-group" style="margin-bottom:0;">
+          <div class="field-lbl">Date</div>
+          <input id="editDate" type="date" />
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <div class="field-lbl">Payment</div>
+          <select id="editPayment"></select>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:12px;">
+        <div class="field-group" style="margin-bottom:0;">
+          <div class="field-lbl">Amount</div>
+          <input id="editAmount" type="number" step="0.01" inputmode="decimal" />
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <div class="field-lbl">Currency</div>
+          <select id="editCurrency"></select>
+        </div>
+      </div>
+      <button class="primary-btn" style="margin-bottom:0;" onclick="saveEditModal()">Save Changes</button>
+    </div>
+  </div>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('add', 'New Entry', this)">
@@ -748,6 +1075,10 @@
       <span class="nav-ico">◔</span>
       <span>Stats</span>
     </button>
+    <button class="nav-btn" onclick="switchTab('fx', 'FX Rates', this)">
+      <span class="nav-ico">⇄</span>
+      <span>Rates</span>
+    </button>
     <button class="nav-btn" onclick="switchTab('settings', 'Settings', this)">
       <span class="nav-ico">⚙</span>
       <span>Settings</span>
@@ -756,10 +1087,25 @@
 
   <script>
     const STORAGE_KEY = 'ledger_en_v1';
-    const RATES_KEY = 'ledger_rates_cny_v1';
-    const RATES_TIME_KEY = 'ledger_rates_time_v1';
+    const RATES_KEY = 'ledger_rates_cny_v2';
+    const RATES_TIME_KEY = 'ledger_rates_time_v2';
 
-    // Default fallback rates: 1 CNY = X foreign currency
+    const CURRENCIES = [
+      { code: 'CNY', sym: '¥', name: 'Chinese Yuan' },
+      { code: 'VND', sym: '₫', name: 'Vietnamese Dong' },
+      { code: 'SGD', sym: 'S$', name: 'Singapore Dollar' },
+      { code: 'USD', sym: '$', name: 'US Dollar' },
+      { code: 'THB', sym: '฿', name: 'Thai Baht' },
+      { code: 'TWD', sym: 'NT$', name: 'Taiwan Dollar' },
+      { code: 'JPY', sym: '¥', name: 'Japanese Yen' },
+      { code: 'HKD', sym: 'HK$', name: 'Hong Kong Dollar' },
+      { code: 'MYR', sym: 'RM', name: 'Malaysian Ringgit' },
+      { code: 'KRW', sym: '₩', name: 'Korean Won' },
+      { code: 'EUR', sym: '€', name: 'Euro' },
+      { code: 'GBP', sym: '£', name: 'British Pound' }
+    ];
+
+    // Fallback rates: 1 CNY = X foreign currency
     const DEFAULT_RATES_FROM_CNY = {
       CNY: 1,
       VND: 3500,
@@ -767,34 +1113,67 @@
       USD: 0.139,
       THB: 4.76,
       TWD: 4.44,
-      JPY: 20.8
+      JPY: 20.8,
+      HKD: 1.08,
+      MYR: 0.62,
+      KRW: 193,
+      EUR: 0.129,
+      GBP: 0.110
     };
 
     const PAYMENTS = ['Alipay', 'WeChat Pay', 'Card', 'Cash', 'Apple Pay', 'Transfer'];
+    const CHART_COLORS = ['#007aff', '#34c759', '#ff9500', '#ff3b30', '#af52de', '#5ac8fa', '#ffcc00', '#ff2d55', '#8e8e93'];
+
+    const FULL_DEFAULT_CATEGORIES = {
+      expense: [
+        { id: 'food', name: 'Food', emoji: '🍜' },
+        { id: 'shopping', name: 'Shopping', emoji: '🛍️' },
+        { id: 'daily', name: 'Daily', emoji: '🧻' },
+        { id: 'transport', name: 'Transport', emoji: '🚌' },
+        { id: 'veggies', name: 'Veggies', emoji: '🥕' },
+        { id: 'fruit', name: 'Fruit', emoji: '🍒' },
+        { id: 'snacks', name: 'Snacks', emoji: '🧁' },
+        { id: 'sports', name: 'Sports', emoji: '🚴' },
+        { id: 'entertainment', name: 'Fun', emoji: '🎤' },
+        { id: 'telecom', name: 'Telecom', emoji: '📱' },
+        { id: 'clothes', name: 'Clothes', emoji: '👕' },
+        { id: 'beauty', name: 'Beauty', emoji: '💄' },
+        { id: 'housing', name: 'Housing', emoji: '🏠' },
+        { id: 'home', name: 'Home', emoji: '🛋️' },
+        { id: 'kids', name: 'Kids', emoji: '👶' },
+        { id: 'elders', name: 'Elders', emoji: '👴' },
+        { id: 'social', name: 'Social', emoji: '💬' },
+        { id: 'travel', name: 'Travel', emoji: '✈️' },
+        { id: 'drinks', name: 'Drinks', emoji: '🍷' },
+        { id: 'tech', name: 'Tech', emoji: '🔌' },
+        { id: 'car', name: 'Car', emoji: '🚗' },
+        { id: 'health', name: 'Health', emoji: '💊' },
+        { id: 'books', name: 'Books', emoji: '📖' },
+        { id: 'education', name: 'Study', emoji: '🎓' },
+        { id: 'pets', name: 'Pets', emoji: '🐶' },
+        { id: 'redpacket', name: 'Red Packet', emoji: '🧧' },
+        { id: 'gifts', name: 'Gifts', emoji: '🎁' },
+        { id: 'office', name: 'Office', emoji: '💼' },
+        { id: 'repair', name: 'Repair', emoji: '🛠️' },
+        { id: 'donate', name: 'Donate', emoji: '❤️' },
+        { id: 'lottery', name: 'Lottery', emoji: '🎟️' },
+        { id: 'family', name: 'Family', emoji: '👨‍👩‍👧' },
+        { id: 'delivery', name: 'Delivery', emoji: '📦' },
+        { id: 'other', name: 'Other', emoji: '🏷️' }
+      ],
+      income: [
+        { id: 'salary', name: 'Salary', emoji: '💰' },
+        { id: 'parttime', name: 'Part-time', emoji: '⏱️' },
+        { id: 'invest', name: 'Invest', emoji: '📈' },
+        { id: 'gift_in', name: 'Gift', emoji: '🧧' },
+        { id: 'other_in', name: 'Other', emoji: '✨' }
+      ]
+    };
 
     const DEFAULT_STATE = {
       budget: 5000,
-      categories: {
-        expense: [
-          { id: 'food', name: 'Food', emoji: '🍜' },
-          { id: 'transport', name: 'Transport', emoji: '🚌' },
-          { id: 'shopping', name: 'Shopping', emoji: '🛍️' },
-          { id: 'housing', name: 'Housing', emoji: '🏠' },
-          { id: 'entertainment', name: 'Fun', emoji: '🎮' },
-          { id: 'health', name: 'Health', emoji: '💊' },
-          { id: 'education', name: 'Study', emoji: '📚' },
-          { id: 'gifts', name: 'Gifts', emoji: '🎁' },
-          { id: 'daily', name: 'Daily', emoji: '🧻' },
-          { id: 'travel', name: 'Travel', emoji: '✈️' },
-          { id: 'other', name: 'Other', emoji: '📦' }
-        ],
-        income: [
-          { id: 'salary', name: 'Salary', emoji: '💰' },
-          { id: 'freelance', name: 'Bonus', emoji: '🎉' },
-          { id: 'refund', name: 'Refund', emoji: '↩️' },
-          { id: 'other_in', name: 'Other', emoji: '✨' }
-        ]
-      },
+      categoriesUpgradedV2: true,
+      categories: FULL_DEFAULT_CATEGORIES,
       transactions: []
     };
 
@@ -802,20 +1181,43 @@
     let ratesFromCNY = loadRates();
     let ratesUpdatedAt = localStorage.getItem(RATES_TIME_KEY) || '';
     let currentType = 'expense';
-    let selectedCategory = 'food';
+    let manageType = 'expense';
+    let selectedCategory = state.categories.expense[0]?.id || 'food';
     let selectedRating = 0;
     let selectedPayment = 'Alipay';
     let historyFilter = 'all';
+    let editingTxId = null;
+    let editRatingVal = 0;
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function formatMinuteTimestamp(d = new Date()) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        return {
+        const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed
         };
+        if (!parsed.categoriesUpgradedV2) {
+          ['expense', 'income'].forEach(t => {
+            const existing = Array.isArray(parsed.categories?.[t]) ? parsed.categories[t] : [];
+            const ids = new Set(existing.map(c => c.id));
+            const names = new Set(existing.map(c => c.name.toLowerCase()));
+            const additions = FULL_DEFAULT_CATEGORIES[t].filter(c => !ids.has(c.id) && !names.has(c.name.toLowerCase()));
+            merged.categories[t] = [...existing, ...additions];
+          });
+          merged.categoriesUpgradedV2 = true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        }
+        return merged;
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
@@ -833,20 +1235,31 @@
 
     function convertToCNY(amount, currency) {
       if (currency === 'CNY') return amount;
-      const rateFromCNY = ratesFromCNY[currency];
-      if (!rateFromCNY || rateFromCNY <= 0) return amount;
-      return amount / rateFromCNY;
+      const r = ratesFromCNY[currency];
+      if (!r || r <= 0) return amount;
+      return amount / r;
+    }
+
+    function convertCurrency(amount, fromCur, toCur) {
+      if (fromCur === toCur) return amount;
+      const inCNY = convertToCNY(amount, fromCur);
+      const toRate = ratesFromCNY[toCur] || 1;
+      return inCNY * toRate;
+    }
+
+    function getRateTimeLabel() {
+      return ratesUpdatedAt ? `${ratesUpdatedAt}` : 'Offline default';
     }
 
     function updateRateStatusUI() {
-      const el = document.getElementById('rateStatusText');
-      if (!el) return;
       const vnd = Math.round(ratesFromCNY.VND || 3500);
-      if (ratesUpdatedAt) {
-        el.textContent = `1 CNY ≈ ${vnd} VND · Updated: ${ratesUpdatedAt}`;
-      } else {
-        el.textContent = `1 CNY ≈ ${vnd} VND (offline default rate)`;
-      }
+      const timeLabel = getRateTimeLabel();
+      const el = document.getElementById('rateStatusText');
+      if (el) el.textContent = `1 CNY ≈ ${vnd} VND · ${timeLabel}`;
+      const badge = document.getElementById('headerRateBadge');
+      if (badge) badge.textContent = ratesUpdatedAt ? `Rate ${ratesUpdatedAt.slice(5)}` : 'Default Rate';
+      const fxBadge = document.getElementById('fxTimeBadge');
+      if (fxBadge) fxBadge.textContent = ratesUpdatedAt ? `Updated ${ratesUpdatedAt}` : 'Offline default';
     }
 
     async function fetchLiveRates(manual = false) {
@@ -856,16 +1269,17 @@
         const data = await res.json();
         if (data && data.result === 'success' && data.rates) {
           ratesFromCNY = { ...DEFAULT_RATES_FROM_CNY, ...data.rates };
-          ratesUpdatedAt = new Date().toLocaleString();
+          ratesUpdatedAt = formatMinuteTimestamp(new Date());
           localStorage.setItem(RATES_KEY, JSON.stringify(ratesFromCNY));
           localStorage.setItem(RATES_TIME_KEY, ratesUpdatedAt);
           updateRateStatusUI();
           updateConvertedHint();
-          if (manual) showToast('Live rates updated');
+          calcFX();
+          if (manual) showToast(`Rates updated (${ratesUpdatedAt})`);
         }
       } catch {
         updateRateStatusUI();
-        if (manual) showToast('Offline — using cached rates');
+        if (manual) showToast(`Offline · ${getRateTimeLabel()}`);
       }
     }
 
@@ -877,19 +1291,34 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 1800);
+      setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function populateCurrencySelects() {
+      const opts = CURRENCIES.map(c => `<option value="${c.code}">${c.code} ${c.sym}</option>`).join('');
+      ['currencyInput', 'fxFromCur', 'fxToCur', 'editCurrency'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = opts;
+      });
+      document.getElementById('currencyInput').value = 'CNY';
+      document.getElementById('fxFromCur').value = 'VND';
+      document.getElementById('fxToCur').value = 'CNY';
+      document.getElementById('editPayment').innerHTML = PAYMENTS.map(p => `<option value="${p}">${p}</option>`).join('');
     }
 
     function init() {
+      populateCurrencySelects();
       const now = new Date();
-      document.getElementById('dateInput').value = now.toISOString().slice(0, 10);
-      document.getElementById('monthFilter').value = now.toISOString().slice(0, 7);
+      document.getElementById('dateInput').value = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      document.getElementById('monthFilter').value = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
       document.getElementById('budgetInput').value = state.budget || '';
       renderCategories();
+      renderManageCategories();
       renderPaymentChips();
       renderHistory();
       renderStats();
       updateRateStatusUI();
+      calcFX();
       fetchLiveRates(false);
     }
 
@@ -901,7 +1330,11 @@
       btn.classList.add('active');
       if (id === 'history') renderHistory();
       if (id === 'stats') renderStats();
-      if (id === 'settings') updateRateStatusUI();
+      if (id === 'fx') calcFX();
+      if (id === 'settings') {
+        updateRateStatusUI();
+        renderManageCategories();
+      }
     }
 
     function setType(type) {
@@ -915,6 +1348,10 @@
     function renderCategories() {
       const grid = document.getElementById('categoryGrid');
       const cats = state.categories[currentType];
+      if (!cats.some(c => c.id === selectedCategory)) {
+        selectedCategory = cats[0]?.id || '';
+      }
+      document.getElementById('catCountLabel').textContent = `${cats.length} options`;
       grid.innerHTML = cats.map(c => `
         <button class="cat-item ${c.id === selectedCategory ? 'selected' : ''}" onclick="selectCategory('${c.id}')">
           <span class="cat-emoji">${c.emoji}</span>
@@ -957,10 +1394,9 @@
         return;
       }
       const cny = convertToCNY(amt, cur);
-      const rateNote = ratesUpdatedAt ? 'live rate' : 'offline rate';
       hint.textContent = cur === 'CNY'
         ? `Settlement: ¥${cny.toFixed(2)} CNY`
-        : `${amt} ${cur} ≈ ¥${cny.toFixed(2)} CNY (${rateNote})`;
+        : `${amt} ${cur} ≈ ¥${cny.toFixed(2)} CNY (Rate: ${getRateTimeLabel()})`;
     }
 
     function saveTransaction() {
@@ -976,7 +1412,7 @@
       }
       const currency = document.getElementById('currencyInput').value;
       const baseAmount = convertToCNY(amount, currency);
-      const cat = state.categories[currentType].find(c => c.id === selectedCategory) || { name: 'Other', emoji: '📦' };
+      const cat = state.categories[currentType].find(c => c.id === selectedCategory) || { name: 'Other', emoji: '🏷️' };
 
       state.transactions.unshift({
         id: 'tx_' + Date.now(),
@@ -984,6 +1420,7 @@
         amount,
         currency,
         baseAmount: Number(baseAmount.toFixed(2)),
+        rateTime: currency === 'CNY' ? '' : getRateTimeLabel(),
         date,
         time: document.getElementById('timeInput').value || '',
         categoryId: selectedCategory,
@@ -1018,7 +1455,8 @@
 
     function renderHistory() {
       const monthTx = getFilteredMonthTx();
-      const exp = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.baseAmount, 0);
+      const expTx = monthTx.filter(t => t.type === 'expense');
+      const exp = expTx.reduce((s, t) => s + t.baseAmount, 0);
       const inc = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.baseAmount, 0);
       const bal = inc - exp;
 
@@ -1033,8 +1471,25 @@
       bar.style.width = `${pct}%`;
       bar.style.background = pct >= 90 ? 'var(--red)' : pct >= 70 ? 'var(--orange)' : 'var(--green)';
 
+      const insightsEl = document.getElementById('historyInsights');
+      if (expTx.length) {
+        const days = new Set(expTx.map(t => t.date)).size;
+        const avgDay = exp / Math.max(1, days);
+        const catMap = {};
+        expTx.forEach(t => { catMap[t.categoryName] = (catMap[t.categoryName] || 0) + t.baseAmount; });
+        const topCat = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
+        const unratedCount = monthTx.filter(t => !t.rating).length;
+        insightsEl.innerHTML = `
+          <span class="insight-pill">Avg ¥${avgDay.toFixed(0)}/active day</span>
+          <span class="insight-pill">Top: ${topCat[0]}</span>
+          ${unratedCount ? `<span class="insight-pill" style="background:#fff4e5;color:#c26700;">${unratedCount} unrated</span>` : ''}
+        `;
+      } else {
+        insightsEl.innerHTML = '';
+      }
+
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      let list = monthTx.filter(t => {
+      const list = monthTx.filter(t => {
         if (historyFilter === 'expense' && t.type !== 'expense') return false;
         if (historyFilter === 'income' && t.type !== 'income') return false;
         if (historyFilter === 'unrated' && t.rating > 0) return false;
@@ -1071,20 +1526,79 @@
                 <div class="tx-left">
                   <div class="tx-icon">${r.categoryEmoji}</div>
                   <div class="tx-meta">
-                    <div class="tx-title">${r.categoryName}${r.rating ? ' · ' + '★'.repeat(r.rating) : ''}</div>
-                    <div class="tx-sub">${[r.place, r.payment, r.note].filter(Boolean).join(' · ') || 'No details'}</div>
+                    <div class="tx-title">${r.categoryName}${r.rating ? ' · ' + '★'.repeat(r.rating) : ' · Unrated'}</div>
+                    <div class="tx-sub">${[r.place, r.payment].filter(Boolean).join(' · ') || 'No details'}</div>
+                    ${r.note ? `<div class="tx-memo">📝 ${escapeHtml(r.note)}</div>` : ''}
                   </div>
                 </div>
                 <div class="tx-right">
                   <div class="tx-amount ${r.type}">${r.type === 'expense' ? '-' : '+'}¥${r.baseAmount.toFixed(2)}</div>
                   ${r.currency && r.currency !== 'CNY' ? `<div class="tx-orig">${r.amount} ${r.currency}</div>` : ''}
-                  <button class="tx-del" onclick="deleteTx('${r.id}')">Delete</button>
+                  <div class="tx-actions">
+                    <button class="tx-btn edit" onclick="openEditModal('${r.id}')">${r.rating ? 'Edit' : 'Rate/Edit'}</button>
+                    <button class="tx-btn del" onclick="deleteTx('${r.id}')">Delete</button>
+                  </div>
                 </div>
               </div>
             `).join('')}
           </div>
         `;
       }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
+    }
+
+    function openEditModal(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      editingTxId = id;
+      setEditRating(tx.rating || 0);
+      document.getElementById('editNote').value = tx.note || '';
+      document.getElementById('editPlace').value = tx.place || '';
+      document.getElementById('editDate').value = tx.date || '';
+      document.getElementById('editPayment').value = tx.payment || PAYMENTS[0];
+      document.getElementById('editAmount').value = tx.amount;
+      document.getElementById('editCurrency').value = tx.currency || 'CNY';
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      editingTxId = null;
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    function setEditRating(n) {
+      editRatingVal = editRatingVal === n ? 0 : n;
+      document.querySelectorAll('#editStarRow .star-btn').forEach((b, i) => b.classList.toggle('active', i < editRatingVal));
+    }
+
+    function saveEditModal() {
+      const tx = state.transactions.find(t => t.id === editingTxId);
+      if (!tx) return;
+      const amt = parseFloat(document.getElementById('editAmount').value);
+      if (!amt || amt <= 0) {
+        showToast('Enter a valid amount');
+        return;
+      }
+      const cur = document.getElementById('editCurrency').value;
+      tx.rating = editRatingVal;
+      tx.note = document.getElementById('editNote').value.trim();
+      tx.place = document.getElementById('editPlace').value.trim();
+      tx.date = document.getElementById('editDate').value || tx.date;
+      tx.payment = document.getElementById('editPayment').value;
+      if (tx.amount !== amt || tx.currency !== cur) {
+        tx.amount = amt;
+        tx.currency = cur;
+        tx.baseAmount = Number(convertToCNY(amt, cur).toFixed(2));
+        tx.rateTime = cur === 'CNY' ? '' : getRateTimeLabel();
+      }
+      saveState();
+      closeEditModal();
+      renderHistory();
+      renderStats();
+      showToast('Entry updated');
     }
 
     function deleteTx(id) {
@@ -1096,11 +1610,15 @@
     }
 
     function renderStats() {
+      const month = document.getElementById('monthFilter').value;
+      document.getElementById('statsMonthBadge').textContent = month;
       const monthTx = getFilteredMonthTx().filter(t => t.type === 'expense');
       const total = monthTx.reduce((s, t) => s + t.baseAmount, 0);
-      const catStats = document.getElementById('catStats');
-      if (!monthTx.length) {
-        catStats.innerHTML = `<div class="empty">No expenses this month</div>`;
+
+      // Donut Chart (SVG)
+      const donutEl = document.getElementById('donutContainer');
+      if (!monthTx.length || total <= 0) {
+        donutEl.innerHTML = `<div class="empty">No expenses this month</div>`;
       } else {
         const map = {};
         monthTx.forEach(t => {
@@ -1108,7 +1626,73 @@
           map[k] = (map[k] || 0) + t.baseAmount;
         });
         const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
-        catStats.innerHTML = sorted.map(([name, val]) => {
+        const radius = 56;
+        const circumference = 2 * Math.PI * radius;
+        let offset = 0;
+        const slices = sorted.map(([name, val], i) => {
+          const frac = val / total;
+          const len = frac * circumference;
+          const color = CHART_COLORS[i % CHART_COLORS.length];
+          const seg = `<circle cx="70" cy="70" r="${radius}" fill="none" stroke="${color}" stroke-width="20" stroke-dasharray="${len} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)" />`;
+          offset += len;
+          return { seg, name, val, pct: Math.round(frac * 100), color };
+        });
+        donutEl.innerHTML = `
+          <div class="donut-wrap">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#f0f0f5" stroke-width="20" />
+              ${slices.map(s => s.seg).join('')}
+              <text x="70" y="66" text-anchor="middle" font-size="11" fill="#8e8e93" font-weight="600">Total</text>
+              <text x="70" y="84" text-anchor="middle" font-size="16" fill="#1c1c1e" font-weight="700">¥${total.toFixed(0)}</text>
+            </svg>
+            <div class="donut-legend">
+              ${slices.slice(0, 7).map(s => `
+                <div class="legend-item">
+                  <div class="legend-left">
+                    <span class="legend-dot" style="background:${s.color}"></span>
+                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</span>
+                  </div>
+                  <span>${s.pct}% · ¥${s.val.toFixed(0)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Daily Trend Bars
+      const trendEl = document.getElementById('trendContainer');
+      if (!monthTx.length) {
+        trendEl.innerHTML = `<div class="empty">No trend data yet</div>`;
+      } else {
+        const dayMap = {};
+        monthTx.forEach(t => {
+          const d = t.date.slice(8, 10);
+          dayMap[d] = (dayMap[d] || 0) + t.baseAmount;
+        });
+        const entries = Object.entries(dayMap).sort((a, b) => a[0].localeCompare(b[0]));
+        const maxVal = Math.max(...entries.map(e => e[1]), 1);
+        trendEl.innerHTML = `
+          <div class="trend-bars">
+            ${entries.map(([d, v]) => `
+              <div class="trend-col">
+                <div class="trend-fill" style="height:${Math.max(4, Math.round((v / maxVal) * 100))}%;" title="${d}: ¥${v.toFixed(2)}"></div>
+                <div class="trend-lbl">${d}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Payment Breakdown
+      const payEl = document.getElementById('paymentStats');
+      if (!monthTx.length) {
+        payEl.innerHTML = `<div class="empty">No payment data yet</div>`;
+      } else {
+        const pMap = {};
+        monthTx.forEach(t => { pMap[t.payment || 'Other'] = (pMap[t.payment || 'Other'] || 0) + t.baseAmount; });
+        const sortedP = Object.entries(pMap).sort((a, b) => b[1] - a[1]);
+        payEl.innerHTML = sortedP.map(([name, val]) => {
           const pct = total > 0 ? Math.round((val / total) * 100) : 0;
           return `
             <div class="bar-row">
@@ -1122,6 +1706,7 @@
         }).join('');
       }
 
+      // Rating Insights
       const rated = state.transactions.filter(t => t.rating > 0);
       const ratingBox = document.getElementById('ratingStats');
       if (!rated.length) {
@@ -1131,10 +1716,108 @@
         const avg = rated.reduce((s, t) => s + t.rating, 0) / rated.length;
         ratingBox.className = '';
         ratingBox.innerHTML = `
-          <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Average Rating: ★ ${avg.toFixed(1)} / 5</div>
-          <div style="font-size:13px;color:var(--muted);">Based on ${rated.length} rated entries</div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Average Rating: ★ ${avg.toFixed(1)} / 5 (${rated.length} entries)</div>
+          ${[5,4,3,2,1].map(star => {
+            const cnt = rated.filter(t => t.rating === star).length;
+            const pct = Math.round((cnt / rated.length) * 100);
+            return `
+              <div class="bar-row" style="margin-bottom:6px;">
+                <div class="bar-top" style="font-size:12px;">
+                  <span>${'★'.repeat(star)}</span>
+                  <span>${cnt} (${pct}%)</span>
+                </div>
+                <div class="bar-bg" style="height:6px;"><div class="bar-fill" style="width:${pct}%;background:var(--orange);"></div></div>
+              </div>
+            `;
+          }).join('')}
         `;
       }
+    }
+
+    // FX Calculator
+    function calcFX() {
+      const amt = parseFloat(document.getElementById('fxAmount').value) || 0;
+      const fromCur = document.getElementById('fxFromCur').value || 'VND';
+      const toCur = document.getElementById('fxToCur').value || 'CNY';
+      const converted = convertCurrency(amt, fromCur, toCur);
+      const unit = convertCurrency(1, fromCur, toCur);
+      const toObj = CURRENCIES.find(c => c.code === toCur) || { sym: '' };
+      document.getElementById('fxResult').textContent = `${toObj.sym} ${converted.toLocaleString(undefined, { maximumFractionDigits: converted >= 100 ? 0 : 4 })}`;
+      document.getElementById('fxUnitRate').textContent = `1 ${fromCur} = ${unit >= 100 ? unit.toFixed(2) : unit.toFixed(6)} ${toCur} · Rate time: ${getRateTimeLabel()}`;
+
+      document.getElementById('fxTable').innerHTML = CURRENCIES.filter(c => c.code !== fromCur).map(c => {
+        const val = convertCurrency(amt, fromCur, c.code);
+        return `
+          <div class="fx-grid-item">
+            <span style="font-weight:600;">${c.code} <span style="color:var(--muted);font-weight:400;">${c.name}</span></span>
+            <span style="font-weight:700;">${c.sym} ${val.toLocaleString(undefined, { maximumFractionDigits: val >= 100 ? 0 : 2 })}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function swapFX() {
+      const f = document.getElementById('fxFromCur');
+      const t = document.getElementById('fxToCur');
+      const tmp = f.value;
+      f.value = t.value;
+      t.value = tmp;
+      calcFX();
+    }
+
+    // Category Management (Add & Delete)
+    function setManageType(type) {
+      manageType = type;
+      document.getElementById('manageExpBtn').classList.toggle('active', type === 'expense');
+      document.getElementById('manageIncBtn').classList.toggle('active', type === 'income');
+      renderManageCategories();
+    }
+
+    function renderManageCategories() {
+      const list = state.categories[manageType];
+      const box = document.getElementById('manageCatList');
+      if (!box) return;
+      box.innerHTML = list.map(c => `
+        <div class="manage-cat-item">
+          <span>${c.emoji} ${c.name}</span>
+          <button class="cat-del-btn" onclick="deleteCategory('${manageType}', '${c.id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function addCategory() {
+      const emoji = document.getElementById('newCatEmoji').value.trim() || '🏷️';
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) {
+        showToast('Enter a category name');
+        return;
+      }
+      state.categories[manageType].push({
+        id: 'cat_' + Date.now(),
+        name,
+        emoji
+      });
+      saveState();
+      document.getElementById('newCatEmoji').value = '';
+      document.getElementById('newCatName').value = '';
+      renderCategories();
+      renderManageCategories();
+      showToast('Category added');
+    }
+
+    function deleteCategory(type, id) {
+      if (state.categories[type].length <= 1) {
+        showToast('Keep at least 1 category');
+        return;
+      }
+      state.categories[type] = state.categories[type].filter(c => c.id !== id);
+      if (currentType === type && selectedCategory === id) {
+        selectedCategory = state.categories[type][0]?.id || '';
+      }
+      saveState();
+      renderCategories();
+      renderManageCategories();
+      showToast('Category deleted');
     }
 
     function saveBudget() {
@@ -1145,54 +1828,18 @@
       showToast('Budget updated');
     }
 
-    function addCategory() {
-      const emoji = document.getElementById('newCatEmoji').value.trim() || '🏷️';
-      const name = document.getElementById('newCatName').value.trim();
-      if (!name) {
-        showToast('Enter a category name');
-        return;
-      }
-      state.categories.expense.push({
-        id: 'cat_' + Date.now(),
-        name,
-        emoji
-      });
-      saveState();
-      document.getElementById('newCatEmoji').value = '';
-      document.getElementById('newCatName').value = '';
-      renderCategories();
-      showToast('Category added');
-    }
-
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
+    function exportJSON() {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = `ledger-backup-${dateStr}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-    }
-
-    function exportJSON() {
-      const dateStr = new Date().toISOString().slice(0, 10);
-      downloadFile(`ledger-backup-${dateStr}.json`, JSON.stringify(state, null, 2), 'application/json');
       showToast('JSON exported');
-    }
-
-    function exportCSV() {
-      const header = ['Date', 'Time', 'Type', 'Category', 'Amount', 'Currency', 'BaseCNY', 'Rating', 'Payment', 'Place', 'Note'];
-      const rows = state.transactions.map(t => [
-        t.date, t.time, t.type, t.categoryName, t.amount, t.currency, t.baseAmount, t.rating, t.payment,
-        `"${(t.place || '').replace(/"/g, '""')}"`,
-        `"${(t.note || '').replace(/"/g, '""')}"`
-      ].join(','));
-      const csv = [header.join(','), ...rows].join('\n');
-      const dateStr = new Date().toISOString().slice(0, 10);
-      downloadFile(`ledger-${dateStr}.csv`, csv, 'text/csv;charset=utf-8;');
-      showToast('CSV exported');
     }
 
     function importJSON(e) {
@@ -1203,9 +1850,10 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed.transactions || !Array.isArray(parsed.transactions)) throw new Error('Invalid');
-          state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          state = { ...structuredClone(DEFAULT_STATE), ...parsed, categoriesUpgradedV2: true };
           saveState();
           renderCategories();
+          renderManageCategories();
           renderHistory();
           renderStats();
           showToast('Backup restored');
@@ -1221,6 +1869,7 @@
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_STATE);
       renderCategories();
+      renderManageCategories();
       renderHistory();
       renderStats();
       showToast('Local data cleared');
