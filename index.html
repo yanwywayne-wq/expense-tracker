@@ -183,6 +183,21 @@
     .stats-scoped-body.switching { opacity: 1; transform: none; }
     .stats-scoped-body .card { transition: border-color .2s ease, box-shadow .2s ease; }
     .stats-scoped-body .card > div:not(.card-label) { overflow-anchor: none; }
+    /* Polished, calm interactions for the home-screen experience */
+    .card { contain: layout style; }
+    .nav-btn.active:not(.nav-center) { background: var(--accent-soft); }
+    .nav-btn.active svg { stroke-width: 2.2; }
+    .cat-item, .chip, .star-btn, .month-nav-btn, .nav-btn { transition: transform .16s var(--ease-spring), background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease; }
+    .cat-item.selected { transform: translateY(-1px); }
+    .cat-item:active, .chip:active, .nav-btn:active { transform: scale(.96); }
+    .input-well:focus-within, .amount-row:focus-within { border-color: rgba(30,77,64,.35); }
+    .primary-btn:disabled { opacity: .7; cursor: wait; }
+    .toast { max-width: calc(100vw - 32px); text-align: center; line-height: 1.35; }
+    .toast span:last-child { overflow-wrap: anywhere; }
+    .month-picker-input { min-width: 0; }
+    .trend-scroll { overscroll-behavior-x: contain; }
+    @media (min-width: 650px) { .container { padding-top: 22px; } }
+    @media (prefers-reduced-motion: reduce) { .page.active { animation: none; } }
     button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
@@ -1444,7 +1459,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v4.2</span>
+      <span class="ver-pill">v1.0</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1748,7 +1763,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v4.2</div>
+      <div class="version-footer">LEDGER · ATELIER v1.0</div>
     </section>
   </main>
 
@@ -2228,8 +2243,9 @@
       const isZeroDec = ['VND', 'JPY', 'KRW'].includes(code);
       const d = (decimals !== undefined) ? decimals : (isZeroDec ? 0 : 2);
       const num = Number(amount || 0);
+      if (!Number.isFinite(num)) return `${sym}—`;
       if (isZeroDec && d === 0) return `${sym}${Math.round(num).toLocaleString()}`;
-      return `${sym}${num.toFixed(d)}`;
+      return `${sym}${num.toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d})}`;
     }
 
     function getTxAmountInBase(tx) {
@@ -2334,6 +2350,7 @@
 
     function setStatsScope(scope) {
       if (statsScope === scope) return;
+      tactile();
       statsScope = scope;
       document.getElementById('scopeMonthBtn').classList.toggle('active', scope === 'month');
       document.getElementById('scopeYearBtn').classList.toggle('active', scope === 'year');
@@ -2345,7 +2362,7 @@
     }
 
     function syncMonthFilter(val) {
-      if (!val) return;
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(val)) return;
       document.getElementById('monthFilter').value = val;
       document.getElementById('statsMonthFilter').value = val;
       statsYear = parseInt(val.slice(0, 4), 10) || statsYear;
@@ -2763,7 +2780,7 @@
     function renderCategories() {
       const grid = document.getElementById('categoryGrid');
       const toggleBtn = document.getElementById('catToggleBtn');
-      const cats = state.categories[currentType];
+      const cats = Array.isArray(state.categories[currentType]) ? state.categories[currentType] : [];
       if (!cats.some(c => c.id === selectedCategory)) {
         selectedCategory = cats[0]?.id || '';
       }
@@ -2907,7 +2924,7 @@
     function saveTransaction() {
       const amount = parseFloat(document.getElementById('amountInput').value);
       const date = document.getElementById('dateInput').value;
-      if (!amount || amount <= 0) {
+      if (!Number.isFinite(amount) || amount <= 0) {
         triggerAmountShake();
         showToast(t('enterAmountHint'), true);
         return;
@@ -3299,7 +3316,8 @@
       const tx = state.transactions.find(item => item.id === editingTxId);
       if (!tx) return;
       const amt = parseFloat(document.getElementById('editAmount').value);
-      if (!amt || amt <= 0) {
+      if (!Number.isFinite(amt) || amt <= 0) {
+        tactile('error');
         showToast(t('enterAmountHint'), true);
         return;
       }
@@ -3343,6 +3361,7 @@
 
     function deleteTx(id) {
       const previous = state.transactions;
+      if (!previous.some(item => item.id === id)) return;
       state.transactions = state.transactions.filter(item => item.id !== id);
       if (!saveState()) { state.transactions = previous; return; }
       tactile('success');
@@ -3670,7 +3689,7 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('JSON exported');
     }
 
@@ -3681,7 +3700,8 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed.transactions || !Array.isArray(parsed.transactions)) throw new Error('Invalid');
+          if (!Array.isArray(parsed.transactions) || !parsed.transactions.every(tx => tx && typeof tx.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(tx.date) && Number.isFinite(Number(tx.amount)) && Number(tx.amount) > 0 && ['expense','income'].includes(tx.type))) throw new Error('Invalid');
+      if (!parsed.categories || !Array.isArray(parsed.categories.expense) || !Array.isArray(parsed.categories.income)) throw new Error('Invalid categories');
           const prefs = parsed.preferences || {};
 
           state = {
