@@ -33,7 +33,20 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    html, body {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
 
     input, textarea, select, [contenteditable="true"] {
@@ -269,10 +282,6 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      max-height: 300px;
-      overflow-y: auto;
-      padding-right: 2px;
-      -webkit-overflow-scrolling: touch;
     }
 
     .cat-item {
@@ -307,6 +316,19 @@
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+    }
+
+    .cat-toggle-btn {
+      width: 100%;
+      margin-top: 10px;
+      border: none;
+      background: #f2f2f7;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor: pointer;
     }
 
     .stars {
@@ -376,6 +398,14 @@
       padding: 10px 14px;
       border-radius: 12px;
       cursor: pointer;
+    }
+
+    .budget-save-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-width: 78px;
+      padding: 11px 18px;
+      font-size: 14px;
     }
 
     .danger-btn {
@@ -454,7 +484,7 @@
       padding: 8px 4px 6px;
     }
 
-    /* Swipe-right to delete row */
+    /* Swipe-left to delete row */
     .tx-card-group {
       padding: 0;
       overflow: hidden;
@@ -476,8 +506,8 @@
       inset: 0;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      padding-left: 16px;
+      justify-content: flex-end;
+      padding-right: 16px;
       background: var(--red);
     }
 
@@ -492,6 +522,7 @@
       gap: 4px;
       cursor: pointer;
       padding: 8px 10px;
+      white-space: nowrap;
     }
 
     .tx-row {
@@ -1038,6 +1069,7 @@
           <span id="catCountLabel" style="font-weight:500;"></span>
         </div>
         <div id="categoryGrid" class="cat-grid"></div>
+        <button id="catToggleBtn" class="cat-toggle-btn" style="display:none;" onclick="toggleCategoriesExpand()"></button>
       </div>
 
       <div class="card">
@@ -1210,9 +1242,9 @@
 
       <div class="card">
         <div class="card-label" data-i18n="monthlyBudget">Monthly Budget (CNY)</div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="budgetInput" type="number" placeholder="e.g. 5000" />
-          <button class="secondary-btn" onclick="saveBudget()" data-i18n="save">Save</button>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input id="budgetInput" type="number" placeholder="e.g. 5000" style="flex:1;min-width:0;background:#f7f7fa;padding:10px 12px;border-radius:12px;" />
+          <button class="secondary-btn budget-save-btn" onclick="saveBudget()" data-i18n="save">Save</button>
         </div>
       </div>
 
@@ -1344,6 +1376,7 @@
     const RATES_TIME_KEY = 'ledger_rates_time_v2';
     const LANG_KEY = 'ledger_ui_lang_v1';
     const LOC_CONSENT_KEY = 'ledger_loc_consent_v1';
+    const CAT_COLLAPSED_COUNT = 8; // 2 rows x 4 columns
 
     const I18N = {
       en: {
@@ -1369,6 +1402,8 @@
         time: 'Time',
         categoryReq: 'Category *',
         category: 'Category',
+        showAllCats: 'Show All Categories',
+        collapseCats: 'Collapse Categories',
         ratingOpt: 'Rating (Optional)',
         rating: 'Rating',
         unrated: 'Unrated',
@@ -1467,6 +1502,8 @@
         time: '时间',
         categoryReq: '分类 *',
         category: '分类',
+        showAllCats: '展开全部分类',
+        collapseCats: '收起分类',
         ratingOpt: '评分（选填）',
         rating: '评分',
         unrated: '未评分',
@@ -1628,6 +1665,7 @@
     let currentType = 'expense';
     let manageType = 'expense';
     let selectedCategory = state.categories.expense[0]?.id || 'food';
+    let categoriesExpanded = false;
     let selectedRating = 0;
     let selectedPayment = 'Alipay';
     let historyFilter = 'all';
@@ -1825,7 +1863,6 @@
       applyLanguage();
       fetchLiveRates(false);
 
-      // Block background touch scroll on modal backdrops
       ['editModal', 'detailModal'].forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('touchmove', (e) => {
@@ -1853,7 +1890,6 @@
       if (view === 'map') renderSpendingMap();
     }
 
-    // Location helpers (ask in-app once, then default to allow)
     function updateLocUI(target) {
       const loc = target === 'add' ? addLocation : editLocation;
       const status = document.getElementById(target === 'add' ? 'addLocStatus' : 'editLocStatus');
@@ -1972,25 +2008,48 @@
 
     function setType(type) {
       currentType = type;
+      categoriesExpanded = false;
       document.getElementById('segExpense').classList.toggle('active', type === 'expense');
       document.getElementById('segIncome').classList.toggle('active', type === 'income');
       selectedCategory = state.categories[type][0]?.id || '';
       renderCategories();
     }
 
+    function toggleCategoriesExpand() {
+      categoriesExpanded = !categoriesExpanded;
+      renderCategories();
+    }
+
     function renderCategories() {
       const grid = document.getElementById('categoryGrid');
+      const toggleBtn = document.getElementById('catToggleBtn');
       const cats = state.categories[currentType];
       if (!cats.some(c => c.id === selectedCategory)) {
         selectedCategory = cats[0]?.id || '';
       }
       document.getElementById('catCountLabel').textContent = `${cats.length} ${t('optionsSuffix')}`;
-      grid.innerHTML = cats.map(c => `
+
+      const needsToggle = cats.length > CAT_COLLAPSED_COUNT;
+      const visibleCats = (needsToggle && !categoriesExpanded)
+        ? cats.slice(0, CAT_COLLAPSED_COUNT)
+        : cats;
+
+      grid.innerHTML = visibleCats.map(c => `
         <button class="cat-item ${c.id === selectedCategory ? 'selected' : ''}" onclick="selectCategory('${c.id}')">
           <span class="cat-emoji">${c.emoji}</span>
           <span class="cat-name">${c.name}</span>
         </button>
       `).join('');
+
+      if (needsToggle) {
+        toggleBtn.style.display = 'block';
+        const remaining = cats.length - CAT_COLLAPSED_COUNT;
+        toggleBtn.textContent = categoriesExpanded
+          ? `${t('collapseCats')} ▲`
+          : `${t('showAllCats')} (+${remaining}) ▼`;
+      } else {
+        toggleBtn.style.display = 'none';
+      }
     }
 
     function selectCategory(id) {
@@ -2188,7 +2247,7 @@
       if (historyView === 'map') renderSpendingMap();
     }
 
-    // Swipe right to reveal delete button (or full swipe to delete)
+    // Swipe LEFT to reveal delete button (or full swipe left to delete)
     function bindSwipeEvents() {
       const rows = document.querySelectorAll('.tx-row');
       let openRow = null;
@@ -2203,11 +2262,12 @@
         row.addEventListener('touchstart', (e) => {
           if (openRow && openRow !== row) {
             openRow.style.transform = 'translateX(0px)';
+            openRow.dataset.open = '0';
             openRow = null;
           }
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
-          baseOffset = row.dataset.open === '1' ? 86 : 0;
+          baseOffset = row.dataset.open === '1' ? -86 : 0;
           dx = 0;
           swiping = false;
         }, { passive: true });
@@ -2223,17 +2283,17 @@
               return;
             }
           }
-          dx = Math.max(0, Math.min(130, baseOffset + curX));
+          dx = Math.min(0, Math.max(-135, baseOffset + curX));
           row.style.transform = `translateX(${dx}px)`;
         }, { passive: true });
 
         row.addEventListener('touchend', () => {
           if (!swiping) return;
           row.classList.remove('dragging');
-          if (dx >= 122) {
+          if (dx <= -122) {
             deleteTx(row.dataset.id);
-          } else if (dx >= 48) {
-            row.style.transform = 'translateX(86px)';
+          } else if (dx <= -48) {
+            row.style.transform = 'translateX(-86px)';
             row.dataset.open = '1';
             openRow = row;
           } else {
@@ -2249,7 +2309,6 @@
       return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
     }
 
-    // Read-only detail modal with inline mini map
     function openDetailModal(id) {
       const tx = state.transactions.find(item => item.id === id);
       if (!tx) return;
