@@ -93,13 +93,15 @@
     }
 
     .header-badge {
+      border: none;
       font-size: 11px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--accent);
       background: var(--card);
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       box-shadow: var(--shadow);
+      cursor: pointer;
     }
 
     .container {
@@ -669,21 +671,31 @@
       cursor: pointer;
     }
 
-    /* Rating Ranking clickable rows */
-    .rating-rank-row {
-      padding: 8px 10px;
-      margin: 0 -10px 4px;
+    /* Rating Ranking clickable button rows */
+    .rating-rank-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: #f7f7fa;
+      padding: 10px 12px;
+      margin-bottom: 8px;
       border-radius: 12px;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .rating-rank-row:active {
-      background: #f2f2f7;
+    .rating-rank-btn:last-child {
+      margin-bottom: 0;
     }
 
-    .rating-rank-row.disabled {
-      opacity: 0.55;
+    .rating-rank-btn:active {
+      background: #ececf2;
+      transform: scale(0.985);
+    }
+
+    .rating-rank-btn:disabled {
+      opacity: 0.5;
       cursor: default;
     }
 
@@ -808,7 +820,7 @@
       word-break: break-word;
     }
 
-    /* Donut & 10-day Scrollable Trend Charts */
+    /* Donut & 10-day Elastic Spring Trend Charts */
     .donut-wrap {
       display: flex;
       align-items: center;
@@ -851,15 +863,21 @@
     .trend-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
       width: 100%;
     }
 
     .trend-bars {
       display: flex;
       align-items: flex-end;
-      height: 136px;
+      height: 140px;
       padding-top: 8px;
       width: 100%;
+      will-change: transform;
+    }
+
+    .trend-bars.spring-back {
+      transition: transform 0.45s cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
     .trend-col {
@@ -1134,6 +1152,13 @@
       font-size: 14px;
       padding: 20px 0;
     }
+
+    .version-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 0 12px;
+    }
   </style>
 </head>
 <body>
@@ -1141,7 +1166,7 @@
 
   <header class="app-header">
     <h1 id="pageTitle" class="app-title">New Entry</h1>
-    <div id="headerRateBadge" class="header-badge">CNY Base</div>
+    <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · Settings</button>
   </header>
 
   <main class="container">
@@ -1429,6 +1454,8 @@
           <button class="danger-btn" onclick="clearAllData()" data-i18n="clearAll">Clear All Local Data</button>
         </div>
       </div>
+
+      <div class="version-footer">Ledger Version v3.1</div>
     </section>
   </main>
 
@@ -1509,23 +1536,23 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('add', 'add', this)">
+    <button id="nav-add" class="nav-btn active" onclick="switchTab('add', 'add', this)">
       <span class="nav-ico">＋</span>
       <span data-i18n="tabAdd">Add</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('history', 'history', this)">
+    <button id="nav-history" class="nav-btn" onclick="switchTab('history', 'history', this)">
       <span class="nav-ico">☰</span>
       <span data-i18n="tabHistory">History</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('stats', 'stats', this)">
+    <button id="nav-stats" class="nav-btn" onclick="switchTab('stats', 'stats', this)">
       <span class="nav-ico">◔</span>
       <span data-i18n="tabStats">Stats</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('fx', 'fx', this)">
+    <button id="nav-fx" class="nav-btn" onclick="switchTab('fx', 'fx', this)">
       <span class="nav-ico">⇄</span>
       <span data-i18n="tabRates">Rates</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('settings', 'settings', this)">
+    <button id="nav-settings" class="nav-btn" onclick="switchTab('settings', 'settings', this)">
       <span class="nav-ico">⚙</span>
       <span data-i18n="tabSettings">Settings</span>
     </button>
@@ -1707,7 +1734,7 @@
         scopeAll: '全部',
         catShare: '分类占比（环形图）',
         dailyTrend: '单日消费趋势',
-        swipe10Hint: '左右滑动 · 同屏 10 天',
+        swipe10Hint: '左右拉 · 同屏 10 天',
         paymentBreakdown: '支付方式占比',
         ratingInsights: '评分洞察',
         noEntriesForRating: '该评分下暂无消费记录',
@@ -1846,7 +1873,7 @@
     let selectedPayment = 'Alipay';
     let historyFilter = 'all';
     let historyView = 'list';
-    let statsScope = 'month'; // 'month' | 'year' | 'all'
+    let statsScope = 'month';
     let statsYear = new Date().getFullYear();
     let editingTxId = null;
     let editRatingVal = 0;
@@ -1876,9 +1903,7 @@
       const isZeroDec = ['VND', 'JPY', 'KRW'].includes(code);
       const d = (decimals !== undefined) ? decimals : (isZeroDec ? 0 : 2);
       const num = Number(amount || 0);
-      if (isZeroDec && d === 0) {
-        return `${sym}${Math.round(num).toLocaleString()}`;
-      }
+      if (isZeroDec && d === 0) return `${sym}${Math.round(num).toLocaleString()}`;
       return `${sym}${num.toFixed(d)}`;
     }
 
@@ -1889,10 +1914,16 @@
       return convertCurrency(Number(tx.amount || 0), origCur, base);
     }
 
+    function jumpToSettings() {
+      const btn = document.getElementById('nav-settings');
+      if (btn) switchTab('settings', 'settings', btn);
+    }
+
     function changeBaseCurrency(newBase) {
       state.baseCurrency = newBase || 'CNY';
       saveState();
       updateCurrencyLabels();
+      updateRateStatusUI();
       updateConvertedHint();
       renderHistory();
       renderStats();
@@ -2003,22 +2034,13 @@
     function getStatsPeriodInfo() {
       if (statsScope === 'year') {
         const prefix = String(statsYear);
-        return {
-          label: `${prefix}`,
-          filter: (tx) => tx.date.startsWith(prefix)
-        };
+        return { label: `${prefix}`, filter: (tx) => tx.date.startsWith(prefix) };
       }
       if (statsScope === 'all') {
-        return {
-          label: t('scopeAll'),
-          filter: () => true
-        };
+        return { label: t('scopeAll'), filter: () => true };
       }
       const month = document.getElementById('statsMonthFilter').value || document.getElementById('monthFilter').value;
-      return {
-        label: month,
-        filter: (tx) => tx.date.startsWith(month)
-      };
+      return { label: month, filter: (tx) => tx.date.startsWith(month) };
     }
 
     function loadState() {
@@ -2080,7 +2102,7 @@
       const el = document.getElementById('rateStatusText');
       if (el) el.textContent = `1 CNY ≈ ${vnd} VND · ${timeLabel}`;
       const badge = document.getElementById('headerRateBadge');
-      if (badge) badge.textContent = `${base} · ${ratesUpdatedAt ? ratesUpdatedAt.slice(5) : t('defaultRate')}`;
+      if (badge) badge.textContent = `${base} · ${ratesUpdatedAt ? ratesUpdatedAt.slice(5) : '⚙'}`;
       const fxBadge = document.getElementById('fxTimeBadge');
       if (fxBadge) fxBadge.textContent = ratesUpdatedAt ? `${t('rateTime')}: ${ratesUpdatedAt}` : t('offlineDefault');
     }
@@ -2624,6 +2646,48 @@
       });
     }
 
+    // Rubber-band elastic spring feedback on horizontal overscroll
+    function bindTrendSpring(scrollEl, barsEl) {
+      if (!scrollEl || !barsEl) return;
+      let startX = 0;
+      let pulling = false;
+      let currentStretch = 0;
+
+      scrollEl.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        pulling = false;
+        currentStretch = 0;
+        barsEl.classList.remove('spring-back');
+      }, { passive: true });
+
+      scrollEl.addEventListener('touchmove', (e) => {
+        const dx = e.touches[0].clientX - startX;
+        const atLeft = scrollEl.scrollLeft <= 1;
+        const maxScroll = Math.max(0, scrollEl.scrollWidth - scrollEl.clientWidth);
+        const atRight = scrollEl.scrollLeft >= maxScroll - 1;
+
+        if ((atLeft && dx > 0) || (atRight && dx < 0)) {
+          pulling = true;
+          // Dampened rubber-band resistance
+          currentStretch = Math.sign(dx) * Math.min(54, Math.pow(Math.abs(dx), 0.72) * 2.2);
+          barsEl.style.transform = `translateX(${currentStretch}px)`;
+        } else if (pulling) {
+          barsEl.style.transform = 'translateX(0px)';
+          pulling = false;
+        }
+      }, { passive: true });
+
+      const release = () => {
+        if (!pulling && currentStretch === 0) return;
+        barsEl.classList.add('spring-back');
+        barsEl.style.transform = 'translateX(0px)';
+        pulling = false;
+        currentStretch = 0;
+      };
+      scrollEl.addEventListener('touchend', release, { passive: true });
+      scrollEl.addEventListener('touchcancel', release, { passive: true });
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
     }
@@ -2869,7 +2933,7 @@
         `;
       }
 
-      // Daily Spending Trend: horizontally scrollable continuous timeline, 10 days visible at once
+      // Daily Spending Trend: horizontally scrollable continuous timeline, 10 days visible + spring elastic drag
       const trendEl = document.getElementById('trendContainer');
       const allExpTx = state.transactions.filter(tx => tx.type === 'expense');
       if (!allExpTx.length) {
@@ -2889,7 +2953,6 @@
         let startDate = new Date(ey, em - 1, ed);
         const endDate = new Date(ly, lm - 1, ld);
 
-        // Ensure at least 10 days are shown
         const minStart = new Date(endDate);
         minStart.setDate(minStart.getDate() - 9);
         if (startDate > minStart) startDate = minStart;
@@ -2903,7 +2966,7 @@
 
         trendEl.innerHTML = `
           <div id="trendScrollBox" class="trend-scroll">
-            <div class="trend-bars">
+            <div id="trendBarsInner" class="trend-bars">
               ${days.map(item => {
                 const mmdd = `${item.date.slice(5, 7)}/${item.date.slice(8, 10)}`;
                 const isZero = item.val <= 0;
@@ -2923,7 +2986,9 @@
         `;
         setTimeout(() => {
           const sc = document.getElementById('trendScrollBox');
+          const bars = document.getElementById('trendBarsInner');
           if (sc) sc.scrollLeft = sc.scrollWidth;
+          bindTrendSpring(sc, bars);
         }, 40);
       }
 
@@ -2949,7 +3014,7 @@
         }).join('');
       }
 
-      // Rating Insights (scoped to Month / Year / All, clickable)
+      // Rating Insights (native button rows for reliable iOS taps)
       const rated = scopedAll.filter(tx => tx.rating > 0);
       const ratingBox = document.getElementById('ratingStats');
       if (!rated.length) {
@@ -2959,20 +3024,20 @@
         const avg = rated.reduce((s, tx) => s + tx.rating, 0) / rated.length;
         ratingBox.className = '';
         ratingBox.innerHTML = `
-          <div style="font-size:15px;font-weight:700;margin-bottom:8px;">★ ${avg.toFixed(1)} / 5 (${rated.length})</div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px;">★ ${avg.toFixed(1)} / 5 (${rated.length})</div>
           ${[5,4,3,2,1].map(star => {
             const cnt = rated.filter(tx => tx.rating === star).length;
             const pct = Math.round((cnt / rated.length) * 100);
-            const cls = cnt > 0 ? 'rating-rank-row' : 'rating-rank-row disabled';
+            const disabledAttr = cnt > 0 ? '' : 'disabled';
             const handler = cnt > 0 ? `onclick="openRatingModal(${star})"` : '';
             return `
-              <div class="${cls}" ${handler}>
-                <div class="bar-top" style="font-size:12px;">
+              <button type="button" class="rating-rank-btn" ${disabledAttr} ${handler}>
+                <div class="bar-top" style="font-size:13px;">
                   <span style="color:var(--orange);">${'★'.repeat(star)}</span>
-                  <span>${cnt} (${pct}%)${cnt > 0 ? ' <span style="color:var(--muted);">›</span>' : ''}</span>
+                  <span>${cnt} (${pct}%)${cnt > 0 ? ' <span style="color:var(--accent);font-weight:700;">›</span>' : ''}</span>
                 </div>
-                <div class="bar-bg" style="height:6px;"><div class="bar-fill" style="width:${pct}%;background:var(--orange);"></div></div>
-              </div>
+                <div class="bar-bg" style="height:6px;background:#e5e5ea;"><div class="bar-fill" style="width:${pct}%;background:var(--orange);"></div></div>
+              </button>
             `;
           }).join('')}
         `;
