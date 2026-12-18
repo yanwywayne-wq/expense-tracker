@@ -1555,6 +1555,32 @@
       color: var(--muted);
       padding: 6px 0 14px;
     }
+    /* Ledger 1.4: single travelling liquid-glass selection lens */
+    .bottom-nav { isolation: isolate; overflow: hidden; }
+    .nav-glass-lens {
+      position: absolute; left: 0; top: 0;
+      height: 42px; width: 60px; z-index: 0; pointer-events: none;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(213,236,232,.60) 58%, rgba(255,255,255,.75));
+      border: 1px solid rgba(255,255,255,.93);
+      box-shadow: 0 3px 12px rgba(32,87,76,.10), inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 2px rgba(76,125,113,.10);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      transform: translate3d(0,0,0);
+      will-change: transform, width;
+    }
+    .bottom-nav .nav-btn { position: relative; z-index: 1; background: transparent !important; }
+    .bottom-nav .nav-btn.active:not(.nav-center) { color: #174b42; }
+    .bottom-nav .nav-btn.nav-center {
+      background: linear-gradient(145deg,#34776e,#194e47) !important;
+      color: #fff; z-index: 2;
+    }
+    .bottom-nav .nav-btn.nav-center.active { background: linear-gradient(145deg,#28675f,#143f39) !important; }
+    .bottom-nav .nav-btn:active { transform: scale(.97); }
+    @media (prefers-reduced-motion: reduce) { .nav-glass-lens { will-change: auto; } }
+    @media (prefers-reduced-transparency: reduce) {
+      .nav-glass-lens { background: #e4f1ee; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    }
   </style>
 </head>
 <body>
@@ -1563,7 +1589,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.3</span>
+      <span class="ver-pill">v1.4</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1867,7 +1893,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.3</div>
+      <div class="version-footer">LEDGER · ATELIER v1.4</div>
     </section>
   </main>
 
@@ -1952,7 +1978,8 @@
   </div>
 
   <!-- Minimal Frosted Dock with Custom Vector Icons -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" id="ledgerDock">
+    <div class="nav-glass-lens" id="navGlassLens" aria-hidden="true"></div>
     <button id="nav-history" class="nav-btn" onclick="switchTab('history', 'history', this)">
       <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
       <span data-i18n="tabHistory">Ledger</span>
@@ -2314,6 +2341,7 @@
     let lastSwipeTime = 0;
     let statsSwapTimer = null;
     let pageTransition = null;
+    let navLensAnimation = null;
     let statsTransition = null;
     const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let toastTimer = null;
@@ -2695,6 +2723,7 @@
       document.getElementById('statsYearLabel').textContent = String(statsYear);
       document.getElementById('budgetInput').value = state.budget || '';
       applyLanguage();
+      requestAnimationFrame(() => positionNavLens(false));
       fetchLiveRates(false);
 
       ['editModal', 'detailModal', 'ratingModal'].forEach(id => {
@@ -2705,9 +2734,42 @@
       });
 
       window.addEventListener('resize', () => {
+        positionNavLens(false);
         trendDirty = true;
         if (currentTabKey === 'stats') renderTrendChart();
       });
+    }
+
+    function positionNavLens(animate = true) {
+      const dock = document.getElementById('ledgerDock');
+      const lens = document.getElementById('navGlassLens');
+      const active = dock && dock.querySelector('.nav-btn.active');
+      if (!dock || !lens || !active) return;
+      const dockRect = dock.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      const x = rect.left - dockRect.left;
+      const y = rect.top - dockRect.top;
+      const width = rect.width;
+      const height = rect.height;
+      const oldX = Number(lens.dataset.x);
+      const oldY = Number(lens.dataset.y);
+      const oldWidth = Number(lens.dataset.width);
+      const oldHeight = Number(lens.dataset.height);
+      if (navLensAnimation) { navLensAnimation.cancel(); navLensAnimation = null; }
+      lens.style.width = width + 'px';
+      lens.style.height = height + 'px';
+      lens.style.transform = `translate3d(${x}px,${y}px,0)`;
+      lens.dataset.x = String(x);
+      lens.dataset.y = String(y);
+      lens.dataset.width = String(width);
+      lens.dataset.height = String(height);
+      if (!animate || prefersReducedMotion() || !Number.isFinite(oldX) || !lens.animate) return;
+      const distance = Math.abs(x - oldX);
+      navLensAnimation = lens.animate([
+        { transform: `translate3d(${oldX}px,${oldY}px,0)`, width: oldWidth + 'px', height: oldHeight + 'px', borderRadius: '999px' },
+        { transform: `translate3d(${(oldX+x)/2}px,${(oldY+y)/2}px,0) scaleX(${1 + Math.min(.18,distance/1100)})`, width: ((oldWidth+width)/2) + 'px', height: height + 'px', borderRadius: '999px', offset: .52 },
+        { transform: `translate3d(${x}px,${y}px,0)`, width: width + 'px', height: height + 'px', borderRadius: '999px' }
+      ], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' });
     }
 
     function switchTab(id, key, btn) {
@@ -2725,6 +2787,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      positionNavLens(true);
       updatePageTitle();
 
       if (id === 'history') {
