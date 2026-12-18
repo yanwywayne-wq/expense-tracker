@@ -1643,6 +1643,45 @@
     .split-receipt-net {border-top:1px solid var(--line-strong);margin-top:5px;padding-top:12px}
     .split-receipt-button {margin:14px 0 0}
     .split-receipt-undone {background:#e2e2e6!important;color:var(--ink)!important}
+    /* Ledger 1.1 — refined exchange typography and layout */
+    .fx-page .card { padding:22px 20px; }
+    .fx-page .card-label { align-items:flex-start;gap:12px;line-height:1.35;margin-bottom:16px; }
+    .fx-time-badge {font-size:11px;font-weight:600;color:var(--muted);text-align:right;text-transform:none;letter-spacing:0;max-width:57%;overflow-wrap:anywhere;}
+    .fx-page .amount-row {display:flex;align-items:center;gap:16px;min-height:56px;min-width:0;}
+    .fx-page .currency-select {
+      width:122px;max-width:42%;flex:0 0 auto;
+      background:#e7e7ea;border:1px solid rgba(0,0,0,.09);
+      border-radius:15px;padding:12px 10px;
+      color:#17171a;font-size:15px;font-weight:750;
+      letter-spacing:-.025em;
+    }
+    .fx-page #fxAmount {
+      flex:1;min-width:0;width:100%;
+      font-family:var(--font-sans);font-size:34px;font-weight:750;
+      letter-spacing:-.045em;line-height:1.2;
+      font-variant-numeric:tabular-nums;
+    }
+    .fx-result {
+      flex:1;min-width:0;text-align:right;
+      font-family:var(--font-sans);font-size:clamp(28px,8vw,42px);
+      font-weight:800;letter-spacing:-.055em;line-height:1.15;
+      font-variant-numeric:tabular-nums;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .fx-unit-rate {
+      margin-top:16px;padding-top:14px;
+      border-top:1px solid rgba(0,0,0,.065);
+      font-size:12px;font-weight:500;line-height:1.55;
+      color:var(--muted);overflow-wrap:anywhere;
+    }
+    .fx-page .swap-btn {width:46px;height:46px;border:4px solid #fff;font-size:21px;box-shadow:0 5px 17px rgba(0,0,0,.14);}
+    .fx-page .fx-grid-item {gap:12px;}
+    .fx-page .fx-grid-item > span:last-child {white-space:nowrap;font-variant-numeric:tabular-nums;}
+    @media(max-width:370px){
+      .fx-page .card {padding:18px 16px;}
+      .fx-page .currency-select {width:105px;font-size:14px;}
+      .fx-page #fxAmount {font-size:30px;}
+    }
   </style>
 </head>
 <body>
@@ -1651,7 +1690,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.0</span>
+      <span class="ver-pill">v1.1</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1858,11 +1897,11 @@
     </section>
 
     <!-- FX CALCULATOR PAGE -->
-    <section id="page-fx" class="page">
+    <section id="page-fx" class="page fx-page">
       <div class="card">
         <div class="card-label">
           <span data-i18n="fromCur">From Currency</span>
-          <span id="fxTimeBadge" style="font-size:11px;text-transform:none;"></span>
+          <span id="fxTimeBadge" class="fx-time-badge"></span>
         </div>
         <div class="amount-row" style="border-bottom:none;padding-bottom:0;">
           <select id="fxFromCur" class="currency-select" onchange="calcFX()"></select>
@@ -1878,9 +1917,9 @@
         <div class="card-label" data-i18n="toCur">To Currency</div>
         <div class="amount-row" style="border-bottom:none;padding-bottom:0;">
           <select id="fxToCur" class="currency-select" onchange="calcFX()"></select>
-          <div id="fxResult" style="font-family:var(--font-serif);font-size:32px;font-weight:700;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;">0.00</div>
+          <div id="fxResult" class="fx-result" aria-live="polite">0.00</div>
         </div>
-        <div id="fxUnitRate" class="converted-hint" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);"></div>
+        <div id="fxUnitRate" class="converted-hint fx-unit-rate"></div>
       </div>
 
       <button id="fxRefreshBtn" class="primary-btn" onclick="fetchLiveRates(true)">
@@ -1963,7 +2002,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.0</div>
+      <div class="version-footer">LEDGER · ATELIER v1.1</div>
     </section>
   </main>
 
