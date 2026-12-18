@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ledger-shell-v7';
+const CACHE_NAME = 'ledger-shell-v8';
 const SHELL = ['./', './index.html', './IMG_5050.png'];
 
 self.addEventListener('install', event => {
