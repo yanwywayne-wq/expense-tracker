@@ -1581,6 +1581,42 @@
     @media (prefers-reduced-transparency: reduce) {
       .nav-glass-lens { background: #e4f1ee; backdrop-filter: none; -webkit-backdrop-filter: none; }
     }
+
+    /* Ledger 1.5: monochrome iOS-inspired visual language */
+    :root { --bg:#fff;--card:#f3f3f5;--well:#e9e9ec;--ink:#09090b;--ink-2:#45454a;--muted:#98989e;--line:rgba(0,0,0,.045);--line-strong:rgba(0,0,0,.11);--accent:#171719;--accent-dark:#09090b;--accent-soft:#e3e3e7;--radius:28px;--shadow-card:none;--font-serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif; }
+    html,body { background:#fff; }
+    body { background:#fff;letter-spacing:-.012em; }
+    .container { padding:18px 16px 0; }
+    .app-header { background:rgba(255,255,255,.88);border-bottom:0;padding:20px 22px 16px; }
+    .app-title { font-family:var(--font-sans);font-size:32px;font-weight:800;letter-spacing:-.055em; }
+    .ver-pill { background:#f2f2f4;border:0; }
+    .header-badge { background:linear-gradient(155deg,#fafafa,#e6e6e9);border:1px solid rgba(0,0,0,.1);box-shadow:inset 0 1px rgba(255,255,255,.9); }
+    .card,.ledger-hero { background:#f3f3f5;border:1px solid transparent;border-radius:28px;box-shadow:none;padding:20px;margin-bottom:14px; }
+    .card-label { color:#99999e;font-size:12px;font-weight:750;letter-spacing:0;text-transform:none; }
+    .hero-balance,.detail-amt,.amount-input { font-family:var(--font-sans);font-weight:800;letter-spacing:-.05em; }
+    .hero-balance { font-size:38px; }
+    .metric-cell .val { font-size:22px;font-weight:800;letter-spacing:-.04em; }
+    .metric-cell .lbl { text-transform:none;letter-spacing:0;font-weight:700; }
+    .segment { background:#e9e9ec;border:0; }
+    .segment button.active { background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.07); }
+    .cat-item,.input-well,.month-nav-btn,.month-picker-input { background:#e9e9ec; }
+    .cat-item { border-radius:19px; }
+    .cat-item.selected { background:#dcdce0;border-color:#85858a;box-shadow:none; }
+    .cat-item.selected .cat-name { color:#161619; }
+    .primary-btn { background:#121214;box-shadow:none;border-radius:18px; }
+    .primary-btn.saved-state { background:#32735a; }
+    .chip.active { background:#171719;border-color:#171719; }
+    .progress-fill,.bar-fill,.trend-fill { background:#141416; }
+    .trend-col.selected .trend-fill,.trend-col.selected .trend-dot-zero { background:#000; }
+    .trend-col.selected .trend-val,.trend-col.selected .trend-lbl { color:#000; }
+    .bottom-nav { background:rgba(248,248,250,.75);border:1px solid rgba(255,255,255,.94);box-shadow:0 9px 32px rgba(0,0,0,.10),inset 0 1px rgba(255,255,255,.95);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%); }
+    .nav-glass-lens { background:linear-gradient(155deg,rgba(255,255,255,.96),rgba(216,216,221,.8));border-color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.11),inset 0 1px 2px #fff; }
+    .bottom-nav .nav-btn { color:#a4a4a9; }
+    .bottom-nav .nav-btn.active:not(.nav-center) { color:#111; }
+    .bottom-nav .nav-btn.nav-center { background:linear-gradient(150deg,#55565a,#29292d) !important;box-shadow:inset 0 1px rgba(255,255,255,.3),0 3px 8px rgba(0,0,0,.13); }
+    .bottom-nav .nav-btn.nav-center.active { background:#27272b !important; }
+    .modal-sheet { background:#fafafd; }
+    @media(prefers-reduced-transparency:reduce){.bottom-nav,.app-header,.modal-sheet{background:#f6f6f8;backdrop-filter:none;-webkit-backdrop-filter:none;}}
   </style>
 </head>
 <body>
@@ -1589,7 +1625,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.4</span>
+      <span class="ver-pill">v1.5</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1893,7 +1929,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.4</div>
+      <div class="version-footer">LEDGER · ATELIER v1.5</div>
     </section>
   </main>
 
