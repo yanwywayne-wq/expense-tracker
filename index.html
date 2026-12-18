@@ -1617,6 +1617,15 @@
     .bottom-nav .nav-btn.nav-center.active { background:#27272b !important; }
     .modal-sheet { background:#fafafd; }
     @media(prefers-reduced-transparency:reduce){.bottom-nav,.app-header,.modal-sheet{background:#f6f6f8;backdrop-filter:none;-webkit-backdrop-filter:none;}}
+    /* Ledger 1.6: lifted drag handles and bill sharing */
+    .manage-cat-item {gap:8px;transition:transform .16s ease,box-shadow .16s ease;position:relative}
+    .manage-cat-item.drag-active {transform:scale(1.045);z-index:4;background:#fff;box-shadow:0 12px 26px #0002}
+    .manage-cat-item.drag-target {outline:2px solid #888;outline-offset:2px}
+    .reorder-handle {border:0;background:transparent;color:#8c8c91;font-size:24px;padding:8px;touch-action:none;cursor:grab}
+    .split-panel {margin-top:12px;padding:13px;border-radius:16px;background:var(--well)}
+    .split-panel input {max-width:90px;background:white;border-radius:10px;padding:8px;text-align:right}
+    .split-line {display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .split-summary {font-size:12px;color:var(--ink-2);margin-top:9px;line-height:1.5}
   </style>
 </head>
 <body>
@@ -1625,7 +1634,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.5</span>
+      <span class="ver-pill">v1.6</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1700,6 +1709,14 @@
         <textarea id="noteInput" placeholder="Write a memo or description for this entry..." data-i18n-ph="memoPh"></textarea>
       </div>
 
+      <div class="card" id="splitAddCard">
+        <div class="card-label" data-i18n="splitTitle">Split bill</div>
+        <label class="split-line"><span data-i18n="splitQuestion">Split with others</span><input id="splitEnabled" type="checkbox" onchange="updateSplitUI(false)" style="width:22px;height:22px;accent-color:var(--accent)"></label>
+        <div class="split-panel" id="splitAddPanel" style="display:none">
+          <div class="split-line"><span data-i18n="splitPeople">People including you</span><input id="splitCount" type="number" min="2" max="100" step="1" value="2" oninput="updateSplitUI(false)"></div>
+          <div class="split-summary" id="splitAddSummary"></div>
+        </div>
+      </div>
       <button id="saveEntryBtn" class="primary-btn" onclick="saveTransaction()">
         <span data-i18n="saveEntry">Save Entry</span>
       </button>
@@ -1929,7 +1946,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.5</div>
+      <div class="version-footer">LEDGER · ATELIER v1.6</div>
     </section>
   </main>
 
@@ -2009,6 +2026,14 @@
           <select id="editCurrency"></select>
         </div>
       </div>
+      <div class="field-group" id="splitEditGroup">
+        <div class="field-lbl" data-i18n="splitTitle">Split bill</div>
+        <label class="split-line"><span data-i18n="splitQuestion">Split with others</span><input id="editSplitEnabled" type="checkbox" onchange="updateSplitUI(true)" style="width:22px;height:22px;accent-color:var(--accent)"></label>
+        <div class="split-panel" id="splitEditPanel" style="display:none">
+          <div class="split-line"><span data-i18n="splitPeople">People including you</span><input id="editSplitCount" type="number" min="2" max="100" step="1" value="2" oninput="updateSplitUI(true)"></div>
+          <div class="split-summary" id="splitEditSummary"></div>
+        </div>
+      </div>
       <button class="primary-btn" style="margin-bottom:0;" onclick="saveEditModal()" data-i18n="saveChanges">Save Changes</button>
     </div>
   </div>
@@ -2080,7 +2105,7 @@
         memoLabel: 'Memo / Description',
         memoPh: 'Write a memo or description for this entry...',
         saveEntry: 'Save Entry',
-        savedBtn: 'Saved',
+        savedBtn: 'Saved', splitTitle:'Split bill',splitQuestion:'Split with others',splitPeople:'People including you',splitEach:'Each',splitOwed:'Others owe',splitInvalid:'Choose 2–100 people',
         save: 'Save',
         addBtn: 'Add',
         saveChanges: 'Save Changes',
@@ -2193,7 +2218,7 @@
         memoLabel: '备忘 / 描述',
         memoPh: '添加这笔消费的备忘说明...',
         saveEntry: '保存记录',
-        savedBtn: '已保存',
+        savedBtn: '已保存', splitTitle:'AA 分账',splitQuestion:'这笔账需要 AA',splitPeople:'总人数（包括自己）',splitEach:'每人',splitOwed:'其他人合计',splitInvalid:'请选择 2–100 人',
         save: '保存',
         addBtn: '添加',
         saveChanges: '保存修改',
@@ -2759,6 +2784,9 @@
       document.getElementById('statsYearLabel').textContent = String(statsYear);
       document.getElementById('budgetInput').value = state.budget || '';
       applyLanguage();
+      for(const id of ['amountInput','currencyInput'])document.getElementById(id).addEventListener('input',()=>updateSplitUI(false));
+      for(const id of ['editAmount','editCurrency'])document.getElementById(id).addEventListener('input',()=>updateSplitUI(true));
+      updateSplitUI(false);
       requestAnimationFrame(() => positionNavLens(false));
       fetchLiveRates(false);
 
@@ -2997,6 +3025,7 @@
       document.getElementById('segIncome').classList.toggle('active', type === 'income');
       selectedCategory = state.categories[type][0]?.id || '';
       renderCategories();
+      updateSplitUI(false);
     }
 
     function toggleCategoriesExpand() {
@@ -3068,16 +3097,75 @@
       }
     }
 
+    function updateSplitUI(edit) {
+      const prefix=edit?'edit':'';
+      const enabled=document.getElementById(edit?'editSplitEnabled':'splitEnabled').checked;
+      const panel=document.getElementById(edit?'splitEditPanel':'splitAddPanel');
+      const group=document.getElementById(edit?'splitEditGroup':'splitAddCard');
+      const tx=edit?state.transactions.find(x=>x.id===editingTxId):null;
+      const expense=edit?(tx&&tx.type==='expense'):currentType==='expense';
+      group.style.display=expense?'':'none';
+      panel.style.display=expense&&enabled?'':'none';
+      if(!expense||!enabled)return;
+      const count=Number(document.getElementById(edit?'editSplitCount':'splitCount').value);
+      const amount=Number(document.getElementById(edit?'editAmount':'amountInput').value)||0;
+      const cur=document.getElementById(edit?'editCurrency':'currencyInput').value;
+      document.getElementById(edit?'splitEditSummary':'splitAddSummary').textContent=
+        Number.isInteger(count)&&count>=2&&count<=100
+        ?t('splitEach')+': '+formatMoney(amount/count,cur)+' · '+t('splitOwed')+': '+formatMoney(amount*(count-1)/count,cur)
+        :t('splitInvalid');
+    }
+    function readSplit(edit) {
+      const enabled=document.getElementById(edit?'editSplitEnabled':'splitEnabled').checked;
+      if(!enabled)return {splitEnabled:false,splitCount:0};
+      const count=Number(document.getElementById(edit?'editSplitCount':'splitCount').value);
+      if(!Number.isInteger(count)||count<2||count>100){showToast(t('splitInvalid'),true);return null;}
+      return {splitEnabled:true,splitCount:count};
+    }
+    function bindReorder(box,kind) {
+      [...box.querySelectorAll('.manage-cat-item')].forEach(row=>{
+        const handle=row.querySelector('.reorder-handle');
+        let timer=null,active=false,target=null;
+        const cleanup=()=>{clearTimeout(timer);row.classList.remove('drag-active');box.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));active=false;target=null;};
+        handle.addEventListener('pointerdown',e=>{
+          if(e.pointerType==='mouse'&&e.button!==0)return;
+          const id=e.pointerId;
+          timer=setTimeout(()=>{active=true;handle.setPointerCapture(id);row.classList.add('drag-active');tactile();},300);
+        });
+        handle.addEventListener('pointermove',e=>{
+          if(!active)return;
+          const hit=document.elementFromPoint(e.clientX,e.clientY);
+          const next=hit&&hit.closest('.manage-cat-item');
+          box.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));
+          target=next!==row&&next&&box.contains(next)?next:null;
+          if(target)target.classList.add('drag-target');
+        });
+        handle.addEventListener('pointerup',()=>{
+          if(active&&target){
+            const from=Number(row.dataset.index),to=Number(target.dataset.index);
+            const arr=kind==='payment'?getPayments():state.categories[manageType];
+            const item=arr.splice(from,1)[0];arr.splice(to,0,item);
+            if(!saveState()){arr.splice(to,1);arr.splice(from,0,item);}
+            renderManagePayments();renderManageCategories();renderPaymentChips();renderCategories();
+          }
+          cleanup();
+        });
+        handle.addEventListener('pointercancel',cleanup);
+        handle.addEventListener('contextmenu',e=>e.preventDefault());
+      });
+    }
     function renderManagePayments() {
       const box = document.getElementById('managePaymentList');
       if (!box) return;
       const list = getPayments();
       box.innerHTML = list.map((p, idx) => `
-        <div class="manage-cat-item">
-          <span>${escapeHtml(p)}</span>
+        <div class="manage-cat-item" data-index="${idx}">
+          <button class="reorder-handle" type="button" aria-label="Hold and drag">≡</button>
+          <span style="flex:1">${escapeHtml(p)}</span>
           <button class="cat-del-btn" onclick="deletePaymentMethod(${idx})">${t('deleteBtn')}</button>
         </div>
       `).join('');
+      bindReorder(box,'payment');
     }
 
     function addPaymentMethod() {
@@ -3158,6 +3246,8 @@
       }
       if (!date) { showToast(uiLang === 'zh' ? '请选择日期' : 'Please select a date', true); tactile('error'); return; }
 
+      const split=currentType==='expense'?readSplit(false):{splitEnabled:false,splitCount:0};
+      if(!split)return;
       const currency = document.getElementById('currencyInput').value;
       const baseAmount = convertToCNY(amount, currency);
       const cat = state.categories[currentType].find(c => c.id === selectedCategory) || { name: 'Other', emoji: '🏷️' };
@@ -3177,7 +3267,8 @@
         rating: selectedRating,
         place: document.getElementById('placeInput').value.trim(),
         payment: selectedPayment,
-        note: document.getElementById('noteInput').value.trim()
+        note: document.getElementById('noteInput').value.trim(),
+        ...split
       };
       if (addLocation) {
         tx.lat = addLocation.lat;
@@ -3197,6 +3288,8 @@
       updateLocUI('add');
       setRating(0);
       updateConvertedHint();
+      document.getElementById('splitEnabled').checked=false;
+      updateSplitUI(false);
       triggerSaveButtonFeedback();
       showToast(`${cat.emoji} ${formatMoney(amount, currency)} · ${t('savedToast')}`);
     }
@@ -3476,6 +3569,7 @@
         ` : ''}
       `;
       document.getElementById('detailContent').innerHTML = html;
+      if(tx.splitEnabled&&tx.splitCount>=2){const line=document.createElement('div');line.className='detail-row';line.innerHTML='<span class="detail-key">'+t('splitTitle')+' · '+tx.splitCount+'</span><span class="detail-val">'+t('splitEach')+': '+formatMoney(tx.amount/tx.splitCount,origCur)+' · '+t('splitOwed')+': '+formatMoney(tx.amount*(tx.splitCount-1)/tx.splitCount,origCur)+'</span>';document.getElementById('detailContent').appendChild(line);}
       lockScroll();
       document.getElementById('detailModal').classList.add('open');
 
@@ -3523,6 +3617,9 @@
       document.getElementById('editCurrency').value = tx.currency || 'CNY';
       editLocation = (typeof tx.lat === 'number' && typeof tx.lng === 'number') ? { lat: tx.lat, lng: tx.lng } : null;
       updateLocUI('edit');
+      document.getElementById('editSplitEnabled').checked=!!tx.splitEnabled;
+      document.getElementById('editSplitCount').value=tx.splitCount||2;
+      updateSplitUI(true);
 
       lockScroll();
       document.getElementById('editModal').classList.add('open');
@@ -3548,6 +3645,8 @@
         showToast(t('enterAmountHint'), true);
         return;
       }
+      const split=tx.type==='expense'?readSplit(true):{splitEnabled:false,splitCount:0};
+      if(!split)return;
       const cur = document.getElementById('editCurrency').value;
       const chosenCatId = document.getElementById('editCategory').value;
       const catPool = state.categories[tx.type] || state.categories.expense;
@@ -3558,6 +3657,7 @@
         tx.categoryEmoji = matchedCat.emoji;
       }
 
+      Object.assign(tx,split);
       tx.rating = editRatingVal;
       tx.note = document.getElementById('editNote').value.trim();
       tx.place = document.getElementById('editPlace').value.trim();
@@ -3864,11 +3964,13 @@
       const box = document.getElementById('manageCatList');
       if (!box) return;
       box.innerHTML = list.map(c => `
-        <div class="manage-cat-item">
-          <span>${c.emoji} ${escapeHtml(c.name)}</span>
+        <div class="manage-cat-item" data-index="${list.indexOf(c)}">
+          <button class="reorder-handle" type="button" aria-label="Hold and drag">≡</button>
+          <span style="flex:1">${c.emoji} ${escapeHtml(c.name)}</span>
           <button class="cat-del-btn" onclick="deleteCategory('${manageType}', '${escapeHtml(c.id)}')">${t('deleteBtn')}</button>
         </div>
       `).join('');
+      bindReorder(box,'category');
     }
 
     function addCategory() {
