@@ -1638,7 +1638,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.8</span>
+      <span class="ver-pill">v1.9</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1950,7 +1950,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.8</div>
+      <div class="version-footer">LEDGER · ATELIER v1.9</div>
     </section>
   </main>
 
@@ -3142,14 +3142,18 @@
           const moveFrame=()=>{
             raf=0;
             if(!active||!ghost||!placeholder)return;
-            ghost.style.transform='translate3d(0,'+(lastY-startY)+'px,0) scale(1.045)';
+            const bounds=box.getBoundingClientRect();
+            const ghostHeight=ghost.getBoundingClientRect().height/1.045;
+            const originTop=parseFloat(ghost.style.top);
+            const maxTop=Math.max(bounds.top,bounds.bottom-ghostHeight);
+            const constrainedTop=Math.min(maxTop,Math.max(bounds.top,originTop+(lastY-startY)));
+            ghost.style.transform='translate3d(0,'+(constrainedTop-originTop)+'px,0) scale(1.045)';
             const others=[...box.querySelectorAll('.manage-cat-item')];
             const hit=others.find(item=>{const r=item.getBoundingClientRect();return lastY>=r.top&&lastY<=r.bottom;});
             if(hit){
               const r=hit.getBoundingClientRect();
               box.insertBefore(placeholder,lastY<r.top+r.height/2?hit:hit.nextSibling);
             }
-            const bounds=box.getBoundingClientRect();
             if(lastY<bounds.top+25)box.scrollTop-=7;
             else if(lastY>bounds.bottom-25)box.scrollTop+=7;
           };
