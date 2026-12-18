@@ -1634,6 +1634,15 @@
     .manage-cat-item.reorder-origin {opacity:.58!important;visibility:visible!important;background:#e7e7eb!important}
     .manage-cat-item.reorder-origin .reorder-handle {color:#777}
     .manage-cat-item.drag-target {outline:2px solid #a6a6ae;outline-offset:-2px}
+    .split-receipt-panel {margin-top:16px;padding:16px;border-radius:20px;background:var(--well)}
+    .split-receipt-top,.split-receipt-line {display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .split-receipt-top {font-weight:750;margin-bottom:14px}
+    .split-receipt-status {font-size:11px;color:var(--ink-2);background:#fff;padding:6px 10px;border-radius:999px}
+    .split-receipt-line {font-size:13px;color:var(--muted);padding:7px 0}
+    .split-receipt-line strong {color:var(--ink);font-size:14px;text-align:right}
+    .split-receipt-net {border-top:1px solid var(--line-strong);margin-top:5px;padding-top:12px}
+    .split-receipt-button {margin:14px 0 0}
+    .split-receipt-undone {background:#e2e2e6!important;color:var(--ink)!important}
   </style>
 </head>
 <body>
@@ -1642,7 +1651,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v2.4</span>
+      <span class="ver-pill">v2.5</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1954,7 +1963,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v2.4</div>
+      <div class="version-footer">LEDGER · ATELIER v2.5</div>
     </section>
   </main>
 
@@ -2113,7 +2122,7 @@
         memoLabel: 'Memo / Description',
         memoPh: 'Write a memo or description for this entry...',
         saveEntry: 'Save Entry',
-        savedBtn: 'Saved', splitTitle:'Split bill',splitQuestion:'Split with others',splitPeople:'People including you',splitEach:'Each',splitOwed:'Others owe',splitInvalid:'Choose 2–100 people',
+        savedBtn: 'Saved', splitReceivedLabel:'Received',splitPendingLabel:'Awaiting repayment',splitConfirmBtn:'Mark as received',splitUndoBtn:'Undo receipt',splitOriginalLabel:'Original payment',splitNetLabel:'Your net expense', splitTitle:'Split bill',splitQuestion:'Split with others',splitPeople:'People including you',splitEach:'Each',splitOwed:'Others owe',splitInvalid:'Choose 2–100 people',
         save: 'Save',
         addBtn: 'Add',
         saveChanges: 'Save Changes',
@@ -2226,7 +2235,7 @@
         memoLabel: '备忘 / 描述',
         memoPh: '添加这笔消费的备忘说明...',
         saveEntry: '保存记录',
-        savedBtn: '已保存', splitTitle:'AA 分账',splitQuestion:'这笔账需要 AA',splitPeople:'总人数（包括自己）',splitEach:'每人',splitOwed:'其他人合计',splitInvalid:'请选择 2–100 人',
+        savedBtn: '已保存', splitReceivedLabel:'已收款',splitPendingLabel:'待收款',splitConfirmBtn:'确认已收到 AA 款',splitUndoBtn:'撤销收款',splitOriginalLabel:'原始支付金额',splitNetLabel:'个人净支出', splitTitle:'AA 分账',splitQuestion:'这笔账需要 AA',splitPeople:'总人数（包括自己）',splitEach:'每人',splitOwed:'其他人合计',splitInvalid:'请选择 2–100 人',
         save: '保存',
         addBtn: '添加',
         saveChanges: '保存修改',
@@ -2452,11 +2461,36 @@
       return `${sym}${num.toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d})}`;
     }
 
+    function getNetTxAmount(tx) {
+      const gross = Number(tx.amount || 0);
+      const count = Number(tx.splitCount);
+      return tx.type === 'expense' && tx.splitEnabled === true && tx.splitReceived === true &&
+        Number.isInteger(count) && count >= 2 && count <= 100 ? gross / count : gross;
+    }
+
     function getTxAmountInBase(tx) {
       const base = getBaseCurrency();
       const origCur = tx.currency || 'CNY';
-      if (origCur === base) return Number(tx.amount || 0);
-      return convertCurrency(Number(tx.amount || 0), origCur, base);
+      const amount = getNetTxAmount(tx);
+      if (origCur === base) return amount;
+      return convertCurrency(amount, origCur, base);
+    }
+
+    function toggleSplitReceived(id) {
+      const tx = state.transactions.find(item => item.id === id);
+      if (!tx || tx.type !== 'expense' || !tx.splitEnabled || !(tx.splitCount >= 2)) return;
+      const old = !!tx.splitReceived;
+      tx.splitReceived = !old;
+      if (!saveState()) { tx.splitReceived = old; return; }
+      trendDirty = true;
+      renderHistory();
+      renderScopedStats(false);
+      if (currentTabKey === 'stats') renderTrendChart();
+      openDetailModal(id);
+      tactile();
+      showToast(tx.splitReceived
+        ? (uiLang === 'zh' ? 'AA 已收款 · 统计已更新' : 'Split received · Totals updated')
+        : (uiLang === 'zh' ? '已撤销收款 · 统计已更新' : 'Receipt undone · Totals updated'));
     }
 
     function updatePageTitle() {
@@ -3374,7 +3408,8 @@
         place: document.getElementById('placeInput').value.trim(),
         payment: selectedPayment,
         note: document.getElementById('noteInput').value.trim(),
-        ...split
+        ...split,
+        splitReceived: false
       };
       if (addLocation) {
         tx.lat = addLocation.lat;
@@ -3675,6 +3710,29 @@
         ` : ''}
       `;
       document.getElementById('detailContent').innerHTML = html;
+      if (tx.type === 'expense' && tx.splitEnabled && Number.isInteger(Number(tx.splitCount)) && Number(tx.splitCount) >= 2) {
+        const count = Number(tx.splitCount);
+        const received = tx.splitReceived === true;
+        const amount = Number(tx.amount);
+        const detail = document.getElementById('detailContent');
+        const panel = document.createElement('div');
+        panel.className = 'split-receipt-panel';
+        panel.innerHTML = `
+          <div class="split-receipt-top">
+            <span>${t('splitTitle')} · ${count}</span>
+            <span class="split-receipt-status">${received ? t('splitReceivedLabel') : t('splitPendingLabel')}</span>
+          </div>
+          <div class="split-receipt-line"><span>${t('splitOriginalLabel')}</span><strong>${formatMoney(amount,origCur)}</strong></div>
+          <div class="split-receipt-line"><span>${t('splitEach')}</span><strong>${formatMoney(amount/count,origCur)}</strong></div>
+          <div class="split-receipt-line"><span>${t('splitOwed')}</span><strong>${formatMoney(amount*(count-1)/count,origCur)}</strong></div>
+          <div class="split-receipt-line split-receipt-net"><span>${t('splitNetLabel')}</span><strong>${formatMoney(getNetTxAmount(tx),origCur)}</strong></div>
+          <button type="button" class="primary-btn split-receipt-button" id="splitReceiptToggle"></button>`;
+        detail.appendChild(panel);
+        const button = panel.querySelector('#splitReceiptToggle');
+        button.textContent = received ? t('splitUndoBtn') : t('splitConfirmBtn');
+        if (received) button.classList.add('split-receipt-undone');
+        button.addEventListener('click', () => toggleSplitReceived(tx.id));
+      }
       if(tx.splitEnabled&&tx.splitCount>=2){const line=document.createElement('div');line.className='detail-row';line.innerHTML='<span class="detail-key">'+t('splitTitle')+' · '+tx.splitCount+'</span><span class="detail-val">'+t('splitEach')+': '+formatMoney(tx.amount/tx.splitCount,origCur)+' · '+t('splitOwed')+': '+formatMoney(tx.amount*(tx.splitCount-1)/tx.splitCount,origCur)+'</span>';document.getElementById('detailContent').appendChild(line);}
       lockScroll();
       document.getElementById('detailModal').classList.add('open');
@@ -3763,6 +3821,7 @@
         tx.categoryEmoji = matchedCat.emoji;
       }
 
+      if (!split.splitEnabled || (tx.splitEnabled && tx.splitCount !== split.splitCount)) tx.splitReceived = false;
       Object.assign(tx,split);
       tx.rating = editRatingVal;
       tx.note = document.getElementById('editNote').value.trim();
