@@ -1638,7 +1638,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.9</span>
+      <span class="ver-pill">v2.0</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1950,7 +1950,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.9</div>
+      <div class="version-footer">LEDGER · ATELIER v2.0</div>
     </section>
   </main>
 
@@ -3165,10 +3165,15 @@
             document.removeEventListener('pointermove',onMove,true);
             document.removeEventListener('pointerup',onUp,true);
             document.removeEventListener('pointercancel',onCancel,true);
+            document.removeEventListener('touchend',onTouchEnd,true);
+            document.removeEventListener('touchcancel',onTouchCancel,true);
             window.removeEventListener('blur',onCancel);
+            window.removeEventListener('pagehide',onCancel);
             document.removeEventListener('visibilitychange',onVisibility);
             if(ghost)ghost.remove();
-            if(placeholder)placeholder.replaceWith(row);
+            if(placeholder&&placeholder.isConnected)placeholder.replaceWith(row);
+            // Never leave a stranded dashed slot after a cancelled iOS gesture.
+            box.querySelectorAll('.reorder-placeholder').forEach(slot=>slot.remove());
             row.style.visibility='';
             document.body.classList.remove('reordering');
             if(activeReorderCleanup===cleanup)activeReorderCleanup=null;
@@ -3202,33 +3207,51 @@
             lastY=e.clientY;
             if(!raf)raf=requestAnimationFrame(moveFrame);
           };
-          const onUp=e=>{
-            if(e.pointerId!==pointerId||finished)return;
-            if(active&&placeholder){
-              lastY=e.clientY;
-              moveFrame();
-              const destination=[...box.children].indexOf(placeholder);
-              if(destination>=0&&destination!==sourceIndex){
-                const arr=kind==='payment'?getPayments():state.categories[manageType];
-                const item=arr.splice(sourceIndex,1)[0];
-                arr.splice(destination,0,item);
-                if(!saveState()){
-                  arr.splice(destination,1);arr.splice(sourceIndex,0,item);
+          const finish=(commit,clientY)=>{
+            if(finished)return;
+            const wasActive=active;
+            try {
+              if(commit&&active&&placeholder&&placeholder.isConnected){
+                if(Number.isFinite(clientY))lastY=clientY;
+                moveFrame();
+                const destination=[...box.children].indexOf(placeholder);
+                if(destination>=0&&destination!==sourceIndex){
+                  const arr=kind==='payment'?getPayments():state.categories[manageType];
+                  const item=arr.splice(sourceIndex,1)[0];
+                  arr.splice(destination,0,item);
+                  if(!saveState()){
+                    arr.splice(destination,1);arr.splice(sourceIndex,0,item);
+                  }
                 }
               }
-            }
-            const wasActive=active;
-            cleanup();
-            if(wasActive){
-              renderManagePayments();renderManageCategories();renderPaymentChips();renderCategories();
+            } finally {
+              cleanup();
+              if(wasActive){
+                renderManagePayments();
+                renderManageCategories();
+                renderPaymentChips();
+                renderCategories();
+              }
             }
           };
-          const onCancel=e=>{if(e&&e.pointerId!==undefined&&e.pointerId!==pointerId)return;cleanup();};
+          const onUp=e=>{if(e.pointerId===pointerId)finish(true,e.clientY);};
+          const onCancel=e=>{if(!e||e.pointerId===undefined||e.pointerId===pointerId)finish(false);};
+          const onTouchEnd=e=>{
+            if(finished)return;
+            const touch=[...e.changedTouches].find(t=>t.identifier===pointerId);
+            // iOS may cancel Pointer Events when a scroll gesture takes over.
+            // If no matching identifier is available, only finalize a live drag.
+            if(touch||active)finish(true,touch?touch.clientY:lastY);
+          };
+          const onTouchCancel=()=>finish(false);
           const onVisibility=()=>{if(document.hidden)cleanup();};
           activeReorderCleanup=cleanup;
           document.addEventListener('pointermove',onMove,{capture:true,passive:false});
           document.addEventListener('pointerup',onUp,true);
           document.addEventListener('pointercancel',onCancel,true);
+          document.addEventListener('touchend',onTouchEnd,true);
+          document.addEventListener('touchcancel',onTouchCancel,true);
+          window.addEventListener('pagehide',onCancel);
           window.addEventListener('blur',onCancel);
           document.addEventListener('visibilitychange',onVisibility);
           timer=setTimeout(begin,300);
