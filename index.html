@@ -3733,7 +3733,6 @@
         if (received) button.classList.add('split-receipt-undone');
         button.addEventListener('click', () => toggleSplitReceived(tx.id));
       }
-      if(tx.splitEnabled&&tx.splitCount>=2){const line=document.createElement('div');line.className='detail-row';line.innerHTML='<span class="detail-key">'+t('splitTitle')+' · '+tx.splitCount+'</span><span class="detail-val">'+t('splitEach')+': '+formatMoney(tx.amount/tx.splitCount,origCur)+' · '+t('splitOwed')+': '+formatMoney(tx.amount*(tx.splitCount-1)/tx.splitCount,origCur)+'</span>';document.getElementById('detailContent').appendChild(line);}
       lockScroll();
       document.getElementById('detailModal').classList.add('open');
 
