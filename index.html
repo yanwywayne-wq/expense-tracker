@@ -1706,7 +1706,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.3</span>
+      <span class="ver-pill">v1.4</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -2018,7 +2018,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.3</div>
+      <div class="version-footer">LEDGER · ATELIER v1.4</div>
     </section>
   </main>
 
@@ -4148,7 +4148,7 @@
       const converted = convertCurrency(amt, fromCur, toCur);
       const unit = convertCurrency(1, fromCur, toCur);
       const toObj = CURRENCIES.find(c => c.code === toCur) || { sym: '' };
-      document.getElementById('fxResult').textContent = `${toObj.sym} ${converted.toLocaleString(undefined, { maximumFractionDigits: converted >= 100 ? 0 : 4 })}`;
+      document.getElementById('fxResult').textContent = converted.toLocaleString(undefined, { maximumFractionDigits: converted >= 100 ? 0 : 4 });
       document.getElementById('fxUnitRate').textContent = `1 ${fromCur} = ${unit >= 100 ? unit.toFixed(2) : unit.toFixed(6)} ${toCur} · ${t('rateTime')}: ${getRateTimeLabel()}`;
 
       document.getElementById('fxTable').innerHTML = CURRENCIES.filter(c => c.code !== fromCur).map(c => {
