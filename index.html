@@ -1631,6 +1631,9 @@
     body.reordering {overscroll-behavior:none}
     @media(prefers-reduced-motion:reduce){.drag-floating{transition:none!important}}
     .manage-cat-item.reorder-slot {visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
+    .manage-cat-item.reorder-origin {opacity:.58!important;visibility:visible!important;background:#e7e7eb!important}
+    .manage-cat-item.reorder-origin .reorder-handle {color:#777}
+    .manage-cat-item.drag-target {outline:2px solid #a6a6ae;outline-offset:-2px}
   </style>
 </head>
 <body>
@@ -1639,7 +1642,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v2.2</span>
+      <span class="ver-pill">v2.3</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1951,7 +1954,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v2.2</div>
+      <div class="version-footer">LEDGER · ATELIER v2.3</div>
     </section>
   </main>
 
@@ -3132,6 +3135,8 @@
     let activeReorderCleanup = null;
     // Stable identity and a single end-of-gesture path; safe for repeated iOS drags.
     // Reorder without creating a separate placeholder: the original row IS the slot.
+    // Stable reorder: no placeholder, no DOM moves during a gesture.
+    // The source stays in the list; a floating copy follows the finger.
     function bindReorder(box,kind) {
       [...box.querySelectorAll('.manage-cat-item')].forEach(row=>{
         const handle=row.querySelector('.reorder-handle');
@@ -3140,24 +3145,45 @@
           if(activeReorderCleanup)activeReorderCleanup();
           const pointerId=down.pointerId,startX=down.clientX,startY=down.clientY;
           const listType=kind==='category'?manageType:null;
-          const sourceKey=kind==='payment'?getPayments()[Number(row.dataset.index)]:state.categories[listType][Number(row.dataset.index)]?.id;
-          let lastY=startY,active=false,ghost=null,timer=0,frame=0,finished=false;
-          const clean=()=>{
-            if(finished)return;
-            finished=true;
+          const arr=kind==='payment'?getPayments():state.categories[listType];
+          const sourceKey=kind==='payment'?arr[Number(row.dataset.index)]:arr[Number(row.dataset.index)]?.id;
+          let active=false,finished=false,ghost=null,timer=0,frame=0,lastY=startY,destination=Number(row.dataset.index);
+          const rows=[...box.querySelectorAll('.manage-cat-item')];
+          const reset=()=>{
             clearTimeout(timer);cancelAnimationFrame(frame);
             document.removeEventListener('pointermove',onMove,true);
             document.removeEventListener('pointerup',onUp,true);
             document.removeEventListener('pointercancel',onCancel,true);
+            document.removeEventListener('touchend',onTouchEnd,true);
+            document.removeEventListener('touchcancel',onTouchCancel,true);
             window.removeEventListener('blur',onCancel);
             window.removeEventListener('pagehide',onCancel);
             document.removeEventListener('visibilitychange',onVisibility);
             if(ghost)ghost.remove();
-            row.classList.remove('reorder-slot');
+            rows.forEach(r=>r.classList.remove('reorder-origin','drag-target','reorder-slot'));
             box.querySelectorAll('.reorder-placeholder').forEach(el=>el.remove());
             document.body.classList.remove('reordering');
-            if(activeReorderCleanup===clean)activeReorderCleanup=null;
+            if(activeReorderCleanup===cancel)activeReorderCleanup=null;
           };
+          const finish=(commit)=>{
+            if(finished)return;
+            finished=true;
+            try {
+              if(commit&&active){
+                const current=kind==='payment'?getPayments():state.categories[listType];
+                const from=kind==='payment'?current.indexOf(sourceKey):current.findIndex(x=>x.id===sourceKey);
+                if(from>=0&&destination>=0&&from!==destination){
+                  const moved=current.splice(from,1)[0];
+                  current.splice(destination,0,moved);
+                  if(!saveState()){current.splice(destination,1);current.splice(from,0,moved);}
+                }
+              }
+            }finally{
+              reset();
+              if(active){renderManagePayments();renderManageCategories();renderPaymentChips();renderCategories();}
+            }
+          };
+          const cancel=()=>finish(false);
           const begin=()=>{
             if(finished||active)return;
             active=true;
@@ -3166,7 +3192,7 @@
             ghost.classList.add('drag-floating');
             Object.assign(ghost.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
             document.body.appendChild(ghost);
-            row.classList.add('reorder-slot');
+            row.classList.add('reorder-origin');
             document.body.classList.add('reordering');
             tactile();
           };
@@ -3176,33 +3202,11 @@
             const bounds=box.getBoundingClientRect(),height=parseFloat(ghost.style.height),origin=parseFloat(ghost.style.top);
             const top=Math.min(Math.max(bounds.top,bounds.bottom-height),Math.max(bounds.top,origin+lastY-startY));
             ghost.style.transform='translate3d(0,'+(top-origin)+'px,0) scale(1.045)';
-            const others=[...box.querySelectorAll('.manage-cat-item')].filter(el=>el!==row);
-            const hit=others.find(el=>{const r=el.getBoundingClientRect();return lastY>=r.top&&lastY<=r.bottom;});
+            const others=rows.filter(r=>r!==row);
+            const hit=others.find(r=>{const rect=r.getBoundingClientRect();return lastY>=rect.top&&lastY<=rect.bottom;});
             if(hit){
-              const r=hit.getBoundingClientRect();
-              const before=lastY<r.top+r.height/2;
-              if(before&&row.nextElementSibling!==hit)box.insertBefore(row,hit);
-              else if(!before&&hit.nextElementSibling!==row)box.insertBefore(row,hit.nextSibling);
-            }
-          };
-          const finish=(commit,y)=>{
-            if(finished)return;
-            const wasActive=active;
-            try{
-              if(commit&&active&&row.isConnected){
-                if(Number.isFinite(y))lastY=y;
-                paint();
-                const to=[...box.querySelectorAll('.manage-cat-item')].indexOf(row);
-                const arr=kind==='payment'?getPayments():state.categories[listType];
-                const from=kind==='payment'?arr.indexOf(sourceKey):arr.findIndex(el=>el.id===sourceKey);
-                if(from>=0&&to>=0&&from!==to){
-                  const moved=arr.splice(from,1)[0];arr.splice(to,0,moved);
-                  if(!saveState()){arr.splice(to,1);arr.splice(from,0,moved);}
-                }
-              }
-            }finally{
-              clean();
-              if(wasActive){renderManagePayments();renderManageCategories();renderPaymentChips();renderCategories();}
+              destination=Number(hit.dataset.index);
+              rows.forEach(r=>r.classList.toggle('drag-target',r===hit));
             }
           };
           const onMove=e=>{
@@ -3212,13 +3216,17 @@
             lastY=e.clientY;
             if(!frame)frame=requestAnimationFrame(paint);
           };
-          const onUp=e=>{if(e.pointerId===pointerId)finish(true,e.clientY);};
-          const onCancel=e=>{if(!e||e.pointerId===undefined||e.pointerId===pointerId)finish(false);};
-          const onVisibility=()=>{if(document.hidden)finish(false);};
-          activeReorderCleanup=()=>finish(false);
+          const onUp=e=>{if(e.pointerId===pointerId){lastY=e.clientY;paint();finish(true);}};
+          const onCancel=e=>{if(!e||e.pointerId===undefined||e.pointerId===pointerId)cancel();};
+          const onTouchEnd=e=>{if(active&&e.changedTouches.length)finish(true);};
+          const onTouchCancel=()=>cancel();
+          const onVisibility=()=>{if(document.hidden)cancel();};
+          activeReorderCleanup=cancel;
           document.addEventListener('pointermove',onMove,{capture:true,passive:false});
           document.addEventListener('pointerup',onUp,true);
           document.addEventListener('pointercancel',onCancel,true);
+          document.addEventListener('touchend',onTouchEnd,true);
+          document.addEventListener('touchcancel',onTouchCancel,true);
           window.addEventListener('blur',onCancel);
           window.addEventListener('pagehide',onCancel);
           document.addEventListener('visibilitychange',onVisibility);
