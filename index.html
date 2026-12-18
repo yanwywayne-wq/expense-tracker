@@ -1638,7 +1638,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v2.0</span>
+      <span class="ver-pill">v2.1</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1950,7 +1950,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v2.0</div>
+      <div class="version-footer">LEDGER · ATELIER v2.1</div>
     </section>
   </main>
 
@@ -3129,6 +3129,7 @@
     // Pointer listeners live on document, not on the row being reordered.
     // This prevents iOS Safari from losing pointerup when the row moves.
     let activeReorderCleanup = null;
+    // Stable identity and a single end-of-gesture path; safe for repeated iOS drags.
     function bindReorder(box,kind) {
       [...box.querySelectorAll('.manage-cat-item')].forEach(row=>{
         const handle=row.querySelector('.reorder-handle');
@@ -3136,66 +3137,85 @@
           if(down.pointerType==='mouse'&&down.button!==0)return;
           if(activeReorderCleanup)activeReorderCleanup();
           const pointerId=down.pointerId;
-          const startX=down.clientX,startY=down.clientY;
-          let lastY=startY,active=false,ghost=null,placeholder=null,timer=null,raf=0,finished=false;
-          const sourceIndex=Number(row.dataset.index);
-          const moveFrame=()=>{
-            raf=0;
-            if(!active||!ghost||!placeholder)return;
-            const bounds=box.getBoundingClientRect();
-            const ghostHeight=ghost.getBoundingClientRect().height/1.045;
-            const originTop=parseFloat(ghost.style.top);
-            const maxTop=Math.max(bounds.top,bounds.bottom-ghostHeight);
-            const constrainedTop=Math.min(maxTop,Math.max(bounds.top,originTop+(lastY-startY)));
-            ghost.style.transform='translate3d(0,'+(constrainedTop-originTop)+'px,0) scale(1.045)';
-            const others=[...box.querySelectorAll('.manage-cat-item')];
-            const hit=others.find(item=>{const r=item.getBoundingClientRect();return lastY>=r.top&&lastY<=r.bottom;});
-            if(hit){
-              const r=hit.getBoundingClientRect();
-              box.insertBefore(placeholder,lastY<r.top+r.height/2?hit:hit.nextSibling);
-            }
-            if(lastY<bounds.top+25)box.scrollTop-=7;
-            else if(lastY>bounds.bottom-25)box.scrollTop+=7;
-          };
-          const cleanup=()=>{
+          const startY=down.clientY,startX=down.clientX;
+          const listType=kind==='category'?manageType:null;
+          const sourceKey=kind==='payment'?getPayments()[Number(row.dataset.index)]:state.categories[listType][Number(row.dataset.index)]?.id;
+          let lastY=startY,active=false,ghost=null,slot=null,timer=0,frame=0,finished=false;
+          const allItems=()=>[...box.querySelectorAll('.manage-cat-item')];
+          const clean=()=>{
             if(finished)return;
             finished=true;
-            clearTimeout(timer);
-            cancelAnimationFrame(raf);
+            clearTimeout(timer);cancelAnimationFrame(frame);
             document.removeEventListener('pointermove',onMove,true);
             document.removeEventListener('pointerup',onUp,true);
             document.removeEventListener('pointercancel',onCancel,true);
-            document.removeEventListener('touchend',onTouchEnd,true);
-            document.removeEventListener('touchcancel',onTouchCancel,true);
             window.removeEventListener('blur',onCancel);
             window.removeEventListener('pagehide',onCancel);
             document.removeEventListener('visibilitychange',onVisibility);
             if(ghost)ghost.remove();
-            if(placeholder&&placeholder.isConnected)placeholder.replaceWith(row);
-            // Never leave a stranded dashed slot after a cancelled iOS gesture.
-            box.querySelectorAll('.reorder-placeholder').forEach(slot=>slot.remove());
-            row.style.visibility='';
+            if(slot)slot.remove();
+            row.style.display='';
             document.body.classList.remove('reordering');
-            if(activeReorderCleanup===cleanup)activeReorderCleanup=null;
+            if(activeReorderCleanup===clean)activeReorderCleanup=null;
           };
           const begin=()=>{
             if(finished||active)return;
             active=true;
             const rect=row.getBoundingClientRect();
-            placeholder=document.createElement('div');
-            placeholder.className='reorder-placeholder';
-            placeholder.style.height=rect.height+'px';
-            row.replaceWith(placeholder);
+            slot=document.createElement('div');
+            slot.className='reorder-placeholder';
+            slot.style.height=rect.height+'px';
+            row.before(slot);
+            row.style.display='none';
             ghost=row.cloneNode(true);
+            ghost.style.display='flex';
             ghost.classList.add('drag-floating');
-            ghost.style.left=rect.left+'px';
-            ghost.style.top=rect.top+'px';
-            ghost.style.width=rect.width+'px';
-            ghost.style.height=rect.height+'px';
-            ghost.style.transform='translate3d(0,0,0) scale(1.045)';
+            Object.assign(ghost.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
             document.body.appendChild(ghost);
             document.body.classList.add('reordering');
             tactile();
+          };
+          const paint=()=>{
+            frame=0;
+            if(!active||!slot||!ghost)return;
+            const bounds=box.getBoundingClientRect();
+            const height=parseFloat(ghost.style.height);
+            const origin=parseFloat(ghost.style.top);
+            const top=Math.min(Math.max(bounds.top,bounds.bottom-height),Math.max(bounds.top,origin+lastY-startY));
+            ghost.style.transform='translate3d(0,'+(top-origin)+'px,0) scale(1.045)';
+            const others=allItems().filter(x=>x!==row);
+            const hit=others.find(x=>{const r=x.getBoundingClientRect();return lastY>=r.top&&lastY<=r.bottom;});
+            if(hit){
+              const r=hit.getBoundingClientRect();
+              box.insertBefore(slot,lastY<r.top+r.height/2?hit:hit.nextSibling);
+            }
+          };
+          const finish=(commit,y)=>{
+            if(finished)return;
+            const wasActive=active;
+            try {
+              if(commit&&active&&slot&&slot.isConnected){
+                if(Number.isFinite(y))lastY=y;
+                paint();
+                const visual=[...box.children].filter(x=>x!==row);
+                const to=visual.indexOf(slot);
+                const arr=kind==='payment'?getPayments():state.categories[listType];
+                const from=kind==='payment'?arr.indexOf(sourceKey):arr.findIndex(x=>x.id===sourceKey);
+                if(from>=0&&to>=0&&from!==to){
+                  const moved=arr.splice(from,1)[0];
+                  arr.splice(Math.min(to,arr.length),0,moved);
+                  if(!saveState()){
+                    arr.splice(arr.indexOf(moved),1);
+                    arr.splice(from,0,moved);
+                  }
+                }
+              }
+            }finally{
+              clean();
+              if(wasActive){
+                renderManagePayments();renderManageCategories();renderPaymentChips();renderCategories();
+              }
+            }
           };
           const onMove=e=>{
             if(e.pointerId!==pointerId||finished)return;
@@ -3205,54 +3225,17 @@
             }
             if(e.cancelable)e.preventDefault();
             lastY=e.clientY;
-            if(!raf)raf=requestAnimationFrame(moveFrame);
-          };
-          const finish=(commit,clientY)=>{
-            if(finished)return;
-            const wasActive=active;
-            try {
-              if(commit&&active&&placeholder&&placeholder.isConnected){
-                if(Number.isFinite(clientY))lastY=clientY;
-                moveFrame();
-                const destination=[...box.children].indexOf(placeholder);
-                if(destination>=0&&destination!==sourceIndex){
-                  const arr=kind==='payment'?getPayments():state.categories[manageType];
-                  const item=arr.splice(sourceIndex,1)[0];
-                  arr.splice(destination,0,item);
-                  if(!saveState()){
-                    arr.splice(destination,1);arr.splice(sourceIndex,0,item);
-                  }
-                }
-              }
-            } finally {
-              cleanup();
-              if(wasActive){
-                renderManagePayments();
-                renderManageCategories();
-                renderPaymentChips();
-                renderCategories();
-              }
-            }
+            if(!frame)frame=requestAnimationFrame(paint);
           };
           const onUp=e=>{if(e.pointerId===pointerId)finish(true,e.clientY);};
           const onCancel=e=>{if(!e||e.pointerId===undefined||e.pointerId===pointerId)finish(false);};
-          const onTouchEnd=e=>{
-            if(finished)return;
-            const touch=[...e.changedTouches].find(t=>t.identifier===pointerId);
-            // iOS may cancel Pointer Events when a scroll gesture takes over.
-            // If no matching identifier is available, only finalize a live drag.
-            if(touch||active)finish(true,touch?touch.clientY:lastY);
-          };
-          const onTouchCancel=()=>finish(false);
-          const onVisibility=()=>{if(document.hidden)cleanup();};
-          activeReorderCleanup=cleanup;
+          const onVisibility=()=>{if(document.hidden)finish(false);};
+          activeReorderCleanup=clean;
           document.addEventListener('pointermove',onMove,{capture:true,passive:false});
           document.addEventListener('pointerup',onUp,true);
           document.addEventListener('pointercancel',onCancel,true);
-          document.addEventListener('touchend',onTouchEnd,true);
-          document.addEventListener('touchcancel',onTouchCancel,true);
-          window.addEventListener('pagehide',onCancel);
           window.addEventListener('blur',onCancel);
+          window.addEventListener('pagehide',onCancel);
           document.addEventListener('visibilitychange',onVisibility);
           timer=setTimeout(begin,300);
         });
