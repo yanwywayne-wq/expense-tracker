@@ -1626,6 +1626,10 @@
     .split-panel input {max-width:90px;background:white;border-radius:10px;padding:8px;text-align:right}
     .split-line {display:flex;align-items:center;justify-content:space-between;gap:12px}
     .split-summary {font-size:12px;color:var(--ink-2);margin-top:9px;line-height:1.5}
+    .drag-floating {position:fixed!important;z-index:1000!important;pointer-events:none;background:#fff!important;border-radius:14px;box-shadow:0 15px 35px rgba(0,0,0,.2)!important;transition:none!important;will-change:transform;box-sizing:border-box}
+    .reorder-placeholder {border:1.5px dashed #c6c6cb;border-radius:12px;background:#e5e5e9;flex-shrink:0}
+    body.reordering {overscroll-behavior:none}
+    @media(prefers-reduced-motion:reduce){.drag-floating{transition:none!important}}
   </style>
 </head>
 <body>
@@ -1634,7 +1638,7 @@
   <header class="app-header">
     <div class="title-wrap">
       <h1 id="pageTitle" class="app-title">New Entry</h1>
-      <span class="ver-pill">v1.6</span>
+      <span class="ver-pill">v1.7</span>
     </div>
     <button id="headerRateBadge" class="header-badge" onclick="jumpToSettings()">CNY · ⚙</button>
   </header>
@@ -1946,7 +1950,7 @@
         <div class="converted-hint" style="margin-top:8px;" data-i18n="backupHint">Backup includes all entries, custom categories, payment methods, language, base currency, budget, and cached rates.</div>
       </div>
 
-      <div class="version-footer">LEDGER · ATELIER v1.6</div>
+      <div class="version-footer">LEDGER · ATELIER v1.7</div>
     </section>
   </main>
 
@@ -3125,32 +3129,79 @@
     function bindReorder(box,kind) {
       [...box.querySelectorAll('.manage-cat-item')].forEach(row=>{
         const handle=row.querySelector('.reorder-handle');
-        let timer=null,active=false,target=null;
-        const cleanup=()=>{clearTimeout(timer);row.classList.remove('drag-active');box.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));active=false;target=null;};
+        let timer=null,active=false,startX=0,startY=0,ghost=null,placeholder=null,originOrder=[];
+        let lastY=0,raf=0;
+        const clear=()=>{
+          clearTimeout(timer);
+          cancelAnimationFrame(raf);
+          if(ghost)ghost.remove();
+          if(placeholder)placeholder.replaceWith(row);
+          ghost=null;placeholder=null;active=false;
+          document.body.classList.remove('reordering');
+        };
+        const begin=()=>{
+          if(active)return;
+          active=true;
+          originOrder=[...box.querySelectorAll('.manage-cat-item')];
+          const rect=row.getBoundingClientRect();
+          placeholder=document.createElement('div');
+          placeholder.className='reorder-placeholder';
+          placeholder.style.height=rect.height+'px';
+          row.replaceWith(placeholder);
+          ghost=row.cloneNode(true);
+          ghost.classList.add('drag-floating');
+          ghost.style.left=rect.left+'px';
+          ghost.style.top=rect.top+'px';
+          ghost.style.width=rect.width+'px';
+          ghost.style.height=rect.height+'px';
+          ghost.style.transform='translate3d(0,0,0) scale(1.045)';
+          document.body.appendChild(ghost);
+          document.body.classList.add('reordering');
+          tactile();
+        };
+        const move=()=>{
+          raf=0;
+          if(!active||!ghost)return;
+          const dy=lastY-startY;
+          ghost.style.transform='translate3d(0,'+dy+'px,0) scale(1.045)';
+          const items=[...box.querySelectorAll('.manage-cat-item')];
+          const hit=items.find(item=>{const r=item.getBoundingClientRect();return lastY>=r.top&&lastY<=r.bottom;});
+          if(hit){
+            const rect=hit.getBoundingClientRect();
+            if(lastY<rect.top+rect.height/2)box.insertBefore(placeholder,hit);
+            else box.insertBefore(placeholder,hit.nextSibling);
+          }
+          const bounds=box.getBoundingClientRect();
+          if(lastY<bounds.top+30)box.scrollTop-=9;
+          else if(lastY>bounds.bottom-30)box.scrollTop+=9;
+        };
         handle.addEventListener('pointerdown',e=>{
           if(e.pointerType==='mouse'&&e.button!==0)return;
-          const id=e.pointerId;
-          timer=setTimeout(()=>{active=true;handle.setPointerCapture(id);row.classList.add('drag-active');tactile();},300);
+          startX=e.clientX;startY=e.clientY;lastY=startY;
+          handle.setPointerCapture(e.pointerId);
+          timer=setTimeout(begin,300);
         });
         handle.addEventListener('pointermove',e=>{
-          if(!active)return;
-          const hit=document.elementFromPoint(e.clientX,e.clientY);
-          const next=hit&&hit.closest('.manage-cat-item');
-          box.querySelectorAll('.drag-target').forEach(x=>x.classList.remove('drag-target'));
-          target=next!==row&&next&&box.contains(next)?next:null;
-          if(target)target.classList.add('drag-target');
+          if(!active){
+            if(Math.hypot(e.clientX-startX,e.clientY-startY)>10)clearTimeout(timer);
+            return;
+          }
+          lastY=e.clientY;
+          if(!raf)raf=requestAnimationFrame(move);
         });
         handle.addEventListener('pointerup',()=>{
-          if(active&&target){
-            const from=Number(row.dataset.index),to=Number(target.dataset.index);
-            const arr=kind==='payment'?getPayments():state.categories[manageType];
+          if(!active){clearTimeout(timer);return;}
+          const from=Number(row.dataset.index);
+          const to=[...box.children].indexOf(placeholder);
+          const arr=kind==='payment'?getPayments():state.categories[manageType];
+          if(to>=0&&from!==to){
             const item=arr.splice(from,1)[0];arr.splice(to,0,item);
             if(!saveState()){arr.splice(to,1);arr.splice(from,0,item);}
-            renderManagePayments();renderManageCategories();renderPaymentChips();renderCategories();
           }
-          cleanup();
+          clear();
+          renderManagePayments();renderManageCategories();renderPaymentChips();renderCategories();
         });
-        handle.addEventListener('pointercancel',cleanup);
+        handle.addEventListener('pointercancel',clear);
         handle.addEventListener('contextmenu',e=>e.preventDefault());
       });
     }
